@@ -20,7 +20,7 @@ export function LilithAtomicBlock({ entity }: { entity: RawDraftEntity }) {
      atomic block，不是才回傳 `null`。這裡只會從 `Blocks` 的 `atomic` 分支呼叫，
      所以寫死 `'atomic'`。
    - `'normal'`：所有使用 `PostLayout` 的文章共用此渲染模式，不再以文章類型分流。
-     舊版一般文章（`components/story/normal/article-content.js`）傳的也是 `'normal'`。
+     舊版一般文章傳的也是 `'normal'`。
      lilith 會依 `contentLayout` 改變樣式的只有 `ImageBlock`、`InfoBoxBlock`
      （例如 `'premium'`）及各 block 的 `'amp'` 分支，而 `image`、`INFOBOX`
      在 `Blocks` 目前用自己的元件，不會走到這裡。
