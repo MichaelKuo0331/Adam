@@ -7,18 +7,7 @@ import {
 } from '@/apollo/query/posts'
 import { IS_PREVIEW_MODE, STORY_GQL_ENDPOINT } from '@/config/index.mjs'
 
-import type { FaqsAlgo, StoryPost, StoryPostQueryResult } from './story-types'
-
-export function getStoryLayoutType(
-  articleStyle: StoryPostQueryResult['style']
-) {
-  if (articleStyle === 'wide') {
-    return 'style-wide'
-  } else if (articleStyle === 'photography') {
-    return 'style-photography'
-  }
-  return 'style-normal'
-}
+import type { FaqsAlgo, StoryPost } from './story-types'
 
 export async function getStoryPostBySlug(
   slug: string,
