@@ -12,8 +12,6 @@ const GOOGLE_SHEETS_PRIVATE_KEY = (
   process.env.GOOGLE_SHEETS_PRIVATE_KEY ?? ''
 ).replace(/\\n/g, '\n')
 const GOOGLE_SHEETS_CLIENT_EMAIL = process.env.GOOGLE_SHEETS_CLIENT_EMAIL
-const GOOGLE_SHEETS_CLIENT_ID = process.env.GOOGLE_SHEETS_CLIENT_ID
-const GOOGLE_SHEET_SLOT_ID = process.env.GOOGLE_SHEET_SLOT_ID
 const WEEKLY_START_TS = process.env.WEEKLY_START_TS ?? ''
 const WEEKLY_END_TS = process.env.WEEKLY_END_TS ?? ''
 // Runtime overrides for backend hosts (hostname only, no scheme), read when the
@@ -406,9 +404,7 @@ export {
   GCP_STACKDRIVER_LOG_NAME,
   GCS_FUSE_MOUNT_DIR,
   GCS_FUSE_STATIC_BUCKET,
-  GOOGLE_SHEET_SLOT_ID,
   GOOGLE_SHEETS_CLIENT_EMAIL,
-  GOOGLE_SHEETS_CLIENT_ID,
   GOOGLE_SHEETS_PRIVATE_KEY,
   GPT_MODE,
   GTM_AUTH,
