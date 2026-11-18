@@ -44,7 +44,6 @@ let ACCESS_SUBSCRIBE_FEATURE_TOGGLE = 'off'
 let DRAFT_RENDERER_FEATURE_TOGGLE = 'off'
 let LOGIN_PAGE_FEATURE_TOGGLE = 'off'
 let TEST_GPT_AD_FEATURE_TOGGLE = 'off'
-let URL_STATIC_PREMIUM_SECTIONS = ''
 let URL_STATIC_TOPICS = ''
 let URL_STATIC_POST_FLASH_NEWS = ''
 let URL_STATIC_POST_EXTERNAL = ''
@@ -106,7 +105,6 @@ switch (ENV) {
     STATIC_FILE_DOMAIN = 'v3-statics.mirrormedia.mg'
     // WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://${WEEKLY_API_SERVER_ORIGIN}/youtube`
     WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://api.mirrormedia.mg/youtube`
-    URL_STATIC_PREMIUM_SECTIONS = `https://${STATIC_FILE_DOMAIN}/files/json/header_member.json`
     URL_STATIC_TOPICS = `https://${STATIC_FILE_DOMAIN}/files/json/header_topics.json`
     URL_STATIC_POST_FLASH_NEWS = `https://${STATIC_FILE_DOMAIN}/files/json/header_posts.json`
     URL_STATIC_POST_EXTERNAL = `https://${STATIC_FILE_DOMAIN}/files/json/post_external`
@@ -182,7 +180,6 @@ switch (ENV) {
     WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://api.mirrormedia.mg/youtube`
     STATIC_FILE_DOMAIN = 'v3-statics-staging.mirrormedia.mg'
 
-    URL_STATIC_PREMIUM_SECTIONS = `https://${STATIC_FILE_DOMAIN}/files/json/header_member.json`
     URL_STATIC_TOPICS = `https://${STATIC_FILE_DOMAIN}/files/json/header_topics.json`
     URL_STATIC_POST_FLASH_NEWS = `https://${STATIC_FILE_DOMAIN}/files/json/header_posts.json`
     URL_STATIC_POST_EXTERNAL = `https://${STATIC_FILE_DOMAIN}/files/json/post_external`
@@ -255,7 +252,6 @@ switch (ENV) {
     // WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://${WEEKLY_API_SERVER_ORIGIN}/youtube`
     WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://api.mirrormedia.mg/youtube`
     STATIC_FILE_DOMAIN = 'v3-statics-dev.mirrormedia.mg'
-    URL_STATIC_PREMIUM_SECTIONS = `https://${STATIC_FILE_DOMAIN}/files/json/header_member.json`
     URL_STATIC_TOPICS = `https://${STATIC_FILE_DOMAIN}/files/json/header_topics.json`
     URL_STATIC_POST_FLASH_NEWS = `https://${STATIC_FILE_DOMAIN}/files/json/header_posts.json`
     URL_STATIC_POST_EXTERNAL = `https://${STATIC_FILE_DOMAIN}/files/json/post_external`
@@ -334,7 +330,6 @@ switch (ENV) {
     LOGIN_PAGE_FEATURE_TOGGLE = 'on'
     TEST_GPT_AD_FEATURE_TOGGLE = 'on'
     ENABLE_NON_PREMIUM_OPEN_ARTICLE_MODE = true
-    URL_STATIC_PREMIUM_SECTIONS = `http://localhost:8080/json/header_member.json`
     URL_STATIC_TOPICS = `http://localhost:8080/json/header_topics.json`
     URL_STATIC_POST_FLASH_NEWS = `http://localhost:8080/json/header_posts.json`
     URL_STATIC_POST_EXTERNAL = `http://localhost:8080/json/post_external`
@@ -435,7 +430,6 @@ export {
   URL_STATIC_POPULAR_NEWS,
   URL_STATIC_POST_EXTERNAL,
   URL_STATIC_POST_FLASH_NEWS,
-  URL_STATIC_PREMIUM_SECTIONS,
   URL_STATIC_PROMOTE_TOPICS,
   URL_STATIC_PROMOTE_VIDEOS,
   URL_STATIC_TOPICS,

@@ -28,11 +28,7 @@ export function getPageTypeFromPathname(
     return 'topic'
   }
 
-  if (
-    pathname.startsWith('/section/') ||
-    pathname.startsWith('/category/') ||
-    pathname.startsWith('/premiumsection/')
-  ) {
+  if (pathname.startsWith('/section/') || pathname.startsWith('/category/')) {
     return 'category'
   }
 

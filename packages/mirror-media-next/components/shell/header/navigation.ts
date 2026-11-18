@@ -92,9 +92,8 @@ const shellPartnerLinks = [
 
 /**
  * The navigation is whatever the header sections file says it is: its order,
- * its names, its slugs and its categories. Nothing about the sections is
- * declared here, so a section added or renamed upstream shows up without a
- * code change.
+ * its names, its slugs and its categories. A section added or renamed upstream
+ * shows up without a code change, except for the retired member overview.
  *
  * Both static files key sections by the same slug, so the two latest posts of
  * a section join on it directly.
@@ -105,6 +104,7 @@ function createShellNavigation(
 ): ShellNavigationItem[] {
   // Both data paths converge here, so order is applied once.
   return [...sections]
+    .filter((section) => section.slug !== 'member')
     .sort((a, b) => a.order - b.order)
     .map((section) => ({
       categories: section.categories.map((category) => ({
