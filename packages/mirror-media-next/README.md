@@ -189,8 +189,7 @@ packages/mirror-media-next/
         ├── play-pause-button.tsx
         ├── podcast-card.tsx
         ├── podcast-list.tsx
-        ├── podcast-modal.tsx
-        └── podcast.module.css
+        └── podcast-modal.tsx
 ```
 
 ### Ownership and placement（所有權與放置規則）

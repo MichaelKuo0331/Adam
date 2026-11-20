@@ -1,13 +1,13 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 
 import { Button } from '@/components/ui/button'
+import { Slider } from '@/components/ui/slider'
 import { Z_INDEX } from '@/constants'
 
 import type { Podcast } from '../podcast-types'
 
 import PlayPauseButton from './play-pause-button'
-import styles from './podcast.module.css'
 
 type AudioPlayerProps = {
   listeningPodcast: Podcast
@@ -48,10 +48,6 @@ export default function AudioPlayer({
     const audio = audioRef.current
     return () => audio?.pause()
   }, [])
-  const seekStyle: CSSProperties & { '--progress': string } = {
-    '--progress': `${duration > 0 ? (currentTime / duration) * 100 : 0}%`,
-  }
-
   const togglePlayPause = () => {
     const audio = audioRef.current
     if (!audio) return
@@ -65,7 +61,7 @@ export default function AudioPlayer({
   return (
     <section
       aria-label={`Podcast 播放器：${listeningPodcast.title}`}
-      className="fixed bottom-0 left-0 flex h-29 w-full flex-col items-center justify-center bg-black/90 pt-1 text-white legacy-md:h-22"
+      className="fixed bottom-0 left-0 flex h-29 w-full flex-col items-center justify-center bg-black/[0.87] pt-1 text-white legacy-md:h-22"
       style={{ zIndex: Z_INDEX.header }}
     >
       {audioLoadError || !audioURL ? (
@@ -77,7 +73,7 @@ export default function AudioPlayer({
         </p>
       ) : (
         <div className="h-11 w-69.5 overflow-hidden text-center text-sm legacy-md:h-9 legacy-md:w-139.25">
-          <span className={`${styles.marquee} mt-3.5 legacy-md:mt-2.5`}>
+          <span className="mt-3.5 inline-block min-w-full animate-podcast-marquee whitespace-nowrap hover:[animation-play-state:paused] legacy-md:mt-2.5">
             {listeningPodcast.title}
           </span>
         </div>
@@ -112,26 +108,30 @@ export default function AudioPlayer({
           <span className="whitespace-nowrap">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
-          <div className="ml-3 flex w-34 items-center legacy-md:w-105">
-            <input
+          <div className="flex w-34 items-center legacy-md:w-105">
+            <Slider
               aria-label="節目播放進度"
-              className={`${styles.range} min-w-0 flex-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
-              disabled={duration === 0}
-              max={duration}
+              className="ml-3 flex-1"
+              trackClassName="bg-[#d9d9d9]"
+              rangeClassName="bg-mm-second-500"
+              thumbClassName="size-2.5 border-0 bg-mm-second-500 hover:ring-0"
+              disabled={duration <= 0}
+              getAriaValueText={(_, seconds) =>
+                `${formatTime(seconds)} / ${formatTime(duration)}`
+              }
+              max={Math.max(duration, 1)}
               min={0}
-              onChange={(event) => {
+              onValueChange={([seconds = 0]) => {
                 const audio = audioRef.current
                 if (audio) {
-                  audio.currentTime = Number(event.currentTarget.value)
+                  audio.currentTime = Math.min(duration, seconds)
                   setCurrentTime(audio.currentTime)
                 }
               }}
               step={1}
-              style={seekStyle}
-              type="range"
-              value={Math.min(currentTime, duration)}
+              value={[Math.max(0, Math.min(currentTime, duration))]}
             />
-            <div className="group ml-3 flex flex-row-reverse items-center rounded-[22px] py-2 legacy-md:focus-within:bg-mm-neutral-600 legacy-md:hover:bg-mm-neutral-600">
+            <div className="group ml-3 flex flex-row-reverse items-center rounded-[22px] py-2 legacy-md:hover:bg-[#767676] legacy-md:hover:px-3 legacy-md:hover:transition-all legacy-md:hover:duration-300">
               <Button
                 aria-label={isMuted || volume === 0 ? '取消靜音' : '靜音'}
                 className="size-5.5 rounded-none p-0 text-white hover:bg-transparent"
@@ -160,14 +160,17 @@ export default function AudioPlayer({
                   width={22}
                 />
               </Button>
-              <input
+              <Slider
                 aria-label="節目音量"
-                className="mr-2 hidden h-1 w-15 accent-white legacy-md:group-focus-within:block legacy-md:group-hover:block"
+                className="mr-2 hidden shrink-0 data-[orientation=horizontal]:w-15 legacy-md:group-focus-within:block legacy-md:group-hover:block"
+                trackClassName="bg-black"
+                rangeClassName="bg-white"
+                thumbClassName="border-0 bg-white hover:ring-0"
+                getAriaValueText={(_, value) => `${value}%`}
                 max={100}
                 min={0}
-                onChange={(event) => {
+                onValueChange={([value = 0]) => {
                   const audio = audioRef.current
-                  const value = Number(event.currentTarget.value)
                   if (audio) {
                     audio.volume = value / 100
                     audio.muted = false
@@ -175,8 +178,8 @@ export default function AudioPlayer({
                   setVolume(value)
                   setIsMuted(false)
                 }}
-                type="range"
-                value={isMuted ? 0 : volume}
+                step={1}
+                value={[isMuted ? 0 : volume]}
               />
             </div>
           </div>

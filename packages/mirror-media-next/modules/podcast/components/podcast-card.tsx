@@ -9,7 +9,6 @@ import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 
 import type { Podcast } from '../podcast-types'
 
-import styles from './podcast.module.css'
 import PodcastModal from './podcast-modal'
 
 type PodcastCardProps = {
@@ -46,7 +45,7 @@ export default function PodcastCard({
           className={`pointer-events-none absolute inset-0 flex items-center justify-center bg-black/50 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 ${isSelected ? 'opacity-100' : 'opacity-0'}`}
         >
           <span
-            className={`size-7 rounded-full bg-[url('/images-next/play-icon.svg')] bg-cover opacity-90 ${isSelected ? styles.pulse : ''}`}
+            className={`size-7 rounded-full bg-[url('/images-next/play-icon.svg')] bg-cover opacity-90 ${isSelected ? 'animate-podcast-pulse' : ''}`}
           />
         </div>
       </div>
