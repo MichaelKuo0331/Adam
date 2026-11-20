@@ -1,5 +1,5 @@
-import CustomHead from '../components/shared/custom-head'
-import ErrorPage from '../components/shared/error-page'
+import CustomHead from '@/components/shared/custom-head'
+import ErrorPage from '@/components/shared/error-page'
 
 export default function Custom500() {
   return (

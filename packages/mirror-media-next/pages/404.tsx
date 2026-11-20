@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import CustomImage from '@readr-media/react-image'
-import axios from 'axios'
 
-import type { AsideListingPost, Post } from '@/apollo/fragments/post'
 import { PageShell } from '@/components/shell/page-shell'
-import { API_TIMEOUT, URL_STATIC_404_POPULAR_NEWS } from '@/config/index.mjs'
+import { Link } from '@/components/ui/link'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
+import {
+  fetchNotFoundRecommendations,
+  type NotFoundPopularPost,
+} from '@/modules/error-pages/not-found-data'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
-
-type PopularNewsPost = AsideListingPost & { brief: Post['brief'] }
 
 const emptyHeaderData: ShellHeaderData = {
   flashNewsData: [],
@@ -20,20 +19,15 @@ const emptyHeaderData: ShellHeaderData = {
 }
 
 export default function Custom404() {
-  const [popularNews, setPopularNews] = useState<PopularNewsPost[]>([])
+  const [popularNews, setPopularNews] = useState<NotFoundPopularPost[]>([])
   const [headerData, setHeaderData] = useState<ShellHeaderData>(emptyHeaderData)
 
   useEffect(() => {
     let ignore = false
 
-    const fetchPopularNews = async (): Promise<PopularNewsPost[]> => {
+    const fetchPopularNews = async (): Promise<NotFoundPopularPost[]> => {
       try {
-        const { data } = await axios.get<PopularNewsPost[]>(
-          URL_STATIC_404_POPULAR_NEWS,
-          { timeout: API_TIMEOUT }
-        )
-
-        return data
+        return await fetchNotFoundRecommendations()
       } catch (err) {
         console.log(
           JSON.stringify({
@@ -47,7 +41,7 @@ export default function Custom404() {
 
     fetchPopularNews().then((res) => {
       if (!ignore) {
-        setPopularNews(res.slice(0, 6))
+        setPopularNews(res)
       }
     })
 
@@ -96,13 +90,12 @@ export default function Custom404() {
           熱門文章
         </p>
 
-        <Link href="/subscribe">
-          <button
-            type="button"
-            className="mb-3 h-[30px] w-[78px] cursor-pointer rounded-[38px] bg-mm-base-500 text-sm font-medium text-white transition-colors duration-100 ease-in outline-none hover:bg-mm-base-400 active:border active:border-mm-base-500 active:bg-white active:text-mm-base-500 xl:mb-4"
-          >
-            加入會員
-          </button>
+        <Link
+          className="mb-3 flex h-[30px] w-[78px] items-center justify-center rounded-[38px] bg-mm-base-500 text-sm font-medium text-white transition-colors duration-100 ease-in hover:bg-mm-base-400 active:border active:border-mm-base-500 active:bg-white active:text-mm-base-500 xl:mb-4"
+          href="/subscribe"
+          variant="plain"
+        >
+          加入會員
         </Link>
 
         <div className="flex max-w-[284px] flex-wrap justify-center gap-x-7 gap-y-6 pt-5 xl:max-w-[1025px]">
@@ -119,8 +112,8 @@ export default function Custom404() {
                   <CustomImage
                     loadingImage="/images-next/loading.gif"
                     defaultImage={DEFAULT_OG_IMAGE_URL}
-                    images={post.heroImage?.resized}
-                    imagesWebP={post.heroImage?.resizedWebp}
+                    images={post.heroImage?.resized ?? undefined}
+                    imagesWebP={post.heroImage?.resizedWebp ?? undefined}
                     rwd={{
                       mobile: '284px',
                       tablet: '284px',
