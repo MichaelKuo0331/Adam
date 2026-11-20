@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import type { GetServerSideProps } from 'next'
 
-import AudioPlayer from '@/components/podcast/audio-player'
-import Dropdown from '@/components/podcast/author-select-dropdown'
-import PodcastList from '@/components/podcast/podcast-list'
 import { PageShell } from '@/components/shell/page-shell'
 import { Typography } from '@/components/ui/typography'
 import { ENV } from '@/config/index.mjs'
+import AudioPlayer from '@/modules/podcast/components/audio-player'
+import Dropdown from '@/modules/podcast/components/author-select-dropdown'
+import PodcastList from '@/modules/podcast/components/podcast-list'
 import { fetchPodcastList } from '@/modules/podcast/podcast-data'
 import type { Podcast } from '@/modules/podcast/podcast-types'
 import { getLogTraceObject } from '@/utils'
@@ -56,8 +56,14 @@ export default function PodcastPage({
   const [selectedPodcasts, setSelectedPodcasts] = useState<Podcast[]>([])
   const [selectedAuthor, setSelectedAuthor] = useState('')
   const [listeningPodcast, setListeningPodcast] = useState<Podcast | null>(null)
+  const [playRequest, setPlayRequest] = useState(0)
 
   const groupedPodcasts = groupPodcastsByAuthor(podcastListData)
+
+  function selectPodcast(podcast: Podcast) {
+    setListeningPodcast(podcast)
+    setPlayRequest((request) => request + 1)
+  }
 
   function displayPodcastsByAuthor(author: string) {
     setSelectedAuthor(author)
@@ -77,8 +83,8 @@ export default function PodcastPage({
           <div className="flex w-full items-center justify-between px-mm-xl py-[15px] legacy-md:px-0 legacy-md:py-mm-2xl">
             <Typography
               as="h1"
-              className="text-[16px] leading-[1.15] font-medium tracking-[0.5px] text-black legacy-md:text-[20px] legacy-md:font-semibold legacy-xl:text-[28px]"
-              variant="subtitle"
+              className="legacy-md:text-mm-h4 legacy-xl:text-mm-h2"
+              variant="h6"
             >
               Podcasts
             </Typography>
@@ -90,12 +96,16 @@ export default function PodcastPage({
           <PodcastList
             allPodcasts={podcastListData}
             listeningPodcast={listeningPodcast}
-            onPodcastSelect={setListeningPodcast}
+            onPodcastSelect={selectPodcast}
             selectedAuthor={selectedAuthor}
             selectedPodcasts={selectedPodcasts}
           />
           {listeningPodcast && (
-            <AudioPlayer listeningPodcast={listeningPodcast} />
+            <AudioPlayer
+              key={listeningPodcast.guid}
+              listeningPodcast={listeningPodcast}
+              playRequest={playRequest}
+            />
           )}
         </main>
       </PageShell>

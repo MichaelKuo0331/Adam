@@ -173,30 +173,25 @@ packages/mirror-media-next/
 
 Target map（目標架構圖）可以列出尚未完成的 ownership，但不以 `.gitkeep`、空 barrel 或 placeholder（占位檔）製造實體目錄。`components/common/`、`components/shell/`、`modules/<capability>/components/` 與任何 shared capability module（共用能力模組）仍必須由真實 consumer（使用端）與明確 ownership 賺得。
 
-### Current Podcast migration state（Podcast 目前遷移狀態）
+### Podcast ownership（Podcast 所有權）
 
-目前 type／data 已進入 capability module；六個 JavaScript UI 仍是 Legacy capability UI bridge（舊版能力 UI 橋接）：
+Podcast 的型別、資料處理與 UI 均由 `modules/podcast/` 持有，頁面保留路由組合與 `getServerSideProps`：
 
 ```text
 packages/mirror-media-next/
-├── pages/
-│   └── podcasts/
-│       └── index.tsx                   # Route composition + GSSP
-├── modules/
-│   └── podcast/
-│       ├── podcast-types.ts
-│       └── podcast-data.ts
-└── components/
-    └── podcast/                        # Legacy capability UI bridge
-        ├── audio-player.js
-        ├── author-select-dropdown.js
-        ├── play-pause-button.js
-        ├── podcast-card.js
-        ├── podcast-list.js
-        └── podcast-modal.js
+├── pages/podcasts/index.tsx             # Route composition + GSSP
+└── modules/podcast/
+    ├── podcast-types.ts
+    ├── podcast-data.ts
+    └── components/
+        ├── audio-player.tsx
+        ├── author-select-dropdown.tsx
+        ├── play-pause-button.tsx
+        ├── podcast-card.tsx
+        ├── podcast-list.tsx
+        ├── podcast-modal.tsx
+        └── podcast.module.css
 ```
-
-Legacy bridge 不承接新的 ownership。等六個元件完成 `.tsx` 遷移、互動與無障礙驗證，並將所有 consumers 更新到 `modules/podcast/components/` 後，刪除 `components/podcast/` 舊路徑。執行時程與 owner 放在 local-only execution 文件，不寫入這份長期架構表。
 
 ### Ownership and placement（所有權與放置規則）
 
