@@ -16,7 +16,10 @@ import type { ExternalListItemSource } from '@/modules/externals/externals-data'
 import { getLogTraceObject } from '@/utils'
 import { getPageKeyByPartnerShowOnIndex } from '@/utils/ad'
 import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
-import { fetchExternalsWhichPartnerIsNotShowOnIndex } from '@/utils/api/externals'
+import {
+  fetchExternalsWhichPartnerIsNotShowOnIndex,
+  warmlifeFilter,
+} from '@/utils/api/externals'
 import { setPageCache } from '@/utils/cache-setting'
 import { processSettledResult } from '@/utils/response-processor'
 
@@ -98,7 +101,7 @@ export const getServerSideProps = (async ({ req, res }) => {
     fetchExternalsWhichPartnerIsNotShowOnIndex(1, RENDER_PAGE_SIZE),
     client.query({
       query: fetchExternalCounts,
-      variables: { filter: { partner: { showOnIndex: { equals: false } } } },
+      variables: { filter: warmlifeFilter },
     }),
   ])
 
