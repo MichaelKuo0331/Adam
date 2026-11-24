@@ -18,7 +18,7 @@ import { GCP_PROJECT_ID, SITE_URL } from '../config/index.mjs'
 /**
  * Get path of article base on different article style, and whether is external article.
  * @param {String} slug
- * @param {import('../type/raw-data.typedef').ArticleStyle} style
+ * @param {string | null | undefined} style
  * @param {Object |''} partner
  * @returns {String}
  */

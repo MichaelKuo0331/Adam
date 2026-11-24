@@ -106,14 +106,7 @@ export type Post = {
   publishedDate: string
   updatedAt: string
   state: PostState
-  style:
-    | 'article'
-    | 'wide'
-    | 'projects'
-    | 'photography'
-    | 'script'
-    | 'campaign'
-    | 'readr'
+  style: string | null
   isMember: boolean
   isAdult: boolean
   sections: Section[] | null

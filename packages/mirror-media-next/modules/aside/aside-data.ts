@@ -14,7 +14,7 @@ const asideArticleSchema: z.ZodType<AsideArticle> = z.object({
   slug: z.string().min(1),
   title: z.string(),
   publishedDate: z.string(),
-  style: z.string().optional(),
+  style: z.string().nullish(),
   heroImage: z
     .object({
       resized: z.record(z.string()).nullish(),
