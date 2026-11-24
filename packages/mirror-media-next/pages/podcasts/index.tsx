@@ -79,7 +79,7 @@ export default function PodcastPage({
   return (
     <>
       <PageShell head={{ title: 'Podcasts' }} headerData={headerData}>
-        <main className="mx-auto w-full legacy-md:w-[516px] legacy-xl:w-[1024px]">
+        <main className="mx-auto w-full pb-mm-4xl legacy-md:w-[516px] legacy-xl:w-[1024px]">
           <div className="flex w-full items-center justify-between px-mm-xl py-[15px] legacy-md:px-0 legacy-md:py-mm-2xl">
             <Typography
               as="h1"
