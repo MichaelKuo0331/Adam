@@ -360,7 +360,7 @@ export const getServerSideProps: GetServerSideProps<
     }
     const { style } = postData
     /**
-     * If post style is 'projects' or '', redirect to certain route.
+     * If post style is 'projects' or 'campaign', redirect to certain route.
      *
      * There is no `/projects` or `/campaign` pages in mirror-media-next, when user enter path `/projects/_slug` or `/campaign`,
      * Load balancer hosted by Google Cloud Platform will help us to get page content of project or campaign page.
@@ -375,25 +375,20 @@ export const getServerSideProps: GetServerSideProps<
       }
     }
 
-    // Check if the post data has content in the brief or content fields
-    const shouldCheckHasContent =
-      style === 'article' || style === 'wide' || style === 'photography'
-
-    if (shouldCheckHasContent) {
-      const hasBrief = hasContentInRawContentBlock(postData.brief)
-      const hasFullContent = hasContentInRawContentBlock(postData.content)
-
-      // If none of the fields have content, return notFound as true
-      if (!hasBrief && !hasFullContent) {
-        return { notFound: true }
-      }
-    }
-
     if (postData.redirect) {
       const redirectResult = handleStoryPageRedirect(postData.redirect)
       if (redirectResult) {
         return redirectResult
       }
+    }
+
+    // Check all posts that stay on this route, regardless of their style.
+    const hasBrief = hasContentInRawContentBlock(postData.brief)
+    const hasFullContent = hasContentInRawContentBlock(postData.content)
+
+    // If none of the fields have content, return notFound as true
+    if (!hasBrief && !hasFullContent) {
+      return { notFound: true }
     }
 
     const headerData = await fetchShellHeaderData({
