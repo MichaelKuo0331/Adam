@@ -31,14 +31,11 @@ export default function PodcastList({
     const anchor = anchorRef.current
     if (!anchor || !hasMore) return
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisibleCount((count) => Math.min(count + 12, podcasts.length))
-        }
-      },
-      { threshold: 0.5 }
-    )
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setVisibleCount((count) => Math.min(count + 12, podcasts.length))
+      }
+    })
     observer.observe(anchor)
     return () => observer.disconnect()
   }, [hasMore, podcasts.length, visibleCount])
