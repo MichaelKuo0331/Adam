@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Z_INDEX } from '@/constants'
 
-import type { Podcast } from '../podcast-types'
+import { type Podcast, PODCAST_PLAYER_SLOT } from '../podcast-types'
 
 import PlayPauseButton from './play-pause-button'
 
 type AudioPlayerProps = {
   listeningPodcast: Podcast
+  isDescriptionOpen: boolean
   playRequest: number
 }
 
@@ -21,6 +22,7 @@ function formatTime(seconds: number) {
 
 export default function AudioPlayer({
   listeningPodcast,
+  isDescriptionOpen,
   playRequest,
 }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -60,9 +62,14 @@ export default function AudioPlayer({
 
   return (
     <section
+      data-slot={PODCAST_PLAYER_SLOT}
       aria-label={`Podcast 播放器：${listeningPodcast.title}`}
       className="fixed bottom-0 left-0 flex h-29 w-full flex-col items-center justify-center bg-black/[0.87] pt-1 text-white legacy-md:h-22"
-      style={{ zIndex: Z_INDEX.header }}
+      style={{
+        zIndex: isDescriptionOpen
+          ? 'var(--mm-z-shell-overlay-content)'
+          : Z_INDEX.header,
+      }}
     >
       {audioLoadError || !audioURL ? (
         <p

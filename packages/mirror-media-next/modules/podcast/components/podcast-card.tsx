@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import CustomImage from '@readr-media/react-image'
 import dayjs from 'dayjs'
 
@@ -8,8 +7,6 @@ import { Typography } from '@/components/ui/typography'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 
 import type { Podcast } from '../podcast-types'
-
-import PodcastModal from './podcast-modal'
 
 type PodcastCardProps = {
   podcast: Podcast
@@ -22,7 +19,6 @@ export default function PodcastCard({
   listeningPodcast,
   onPodcastSelect,
 }: PodcastCardProps) {
-  const [showModal, setShowModal] = useState(false)
   const isSelected = listeningPodcast?.guid === podcast.guid
 
   return (
@@ -76,16 +72,10 @@ export default function PodcastCard({
       <Button
         aria-label={`收聽與查看節目介紹：${podcast.title}`}
         className="absolute inset-0 size-full rounded-none bg-transparent p-0 hover:bg-transparent focus-visible:-outline-offset-2"
-        onClick={() => {
-          setShowModal(true)
-          onPodcastSelect(podcast)
-        }}
+        onClick={() => onPodcastSelect(podcast)}
         type="button"
         variant="ghost"
       />
-      {showModal && (
-        <PodcastModal onClose={() => setShowModal(false)} podcast={podcast} />
-      )}
     </li>
   )
 }
