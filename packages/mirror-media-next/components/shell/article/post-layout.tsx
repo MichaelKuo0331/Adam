@@ -177,15 +177,25 @@ export default function PostLayout(props: PostLayoutProps) {
     DEFAULT_OG_IMAGE_URL
   const [failedWebpSrcSet, setFailedWebpSrcSet] = useState<string>()
   const [failedImageSource, setFailedImageSource] = useState<string>()
+  const [failedOriginalSource, setFailedOriginalSource] = useState<string>()
   const heroImageRef = useRef<HTMLImageElement | null>(null)
-  const showDefaultImage = failedImageSource === heroImageSource
+  const showResponsiveImage = failedImageSource !== heroImageSource
+  const originalFallbackSource = defaultSrcSet
+    ? heroImage?.resized?.original
+    : undefined
+  const fallbackImageSource =
+    originalFallbackSource && originalFallbackSource !== failedOriginalSource
+      ? originalFallbackSource
+      : DEFAULT_OG_IMAGE_URL
   const showWebpSource =
-    !showDefaultImage && webpSrcSet && webpSrcSet !== failedWebpSrcSet
+    showResponsiveImage && webpSrcSet && webpSrcSet !== failedWebpSrcSet
   const handleHeroImageError = () => {
     if (showWebpSource) {
       setFailedWebpSrcSet(webpSrcSet)
-    } else {
+    } else if (showResponsiveImage) {
       setFailedImageSource(heroImageSource)
+    } else if (fallbackImageSource !== DEFAULT_OG_IMAGE_URL) {
+      setFailedOriginalSource(fallbackImageSource)
     }
   }
   const rawHeroWidth = heroImage?.imageFile?.width
@@ -376,9 +386,11 @@ export default function PostLayout(props: PostLayoutProps) {
               )}
               <img
                 className="h-auto w-full"
-                srcSet={showDefaultImage ? undefined : defaultSrcSet}
+                srcSet={showResponsiveImage ? defaultSrcSet : undefined}
                 sizes={SIZES_HERO}
-                src={showDefaultImage ? DEFAULT_OG_IMAGE_URL : heroImageSource}
+                src={
+                  showResponsiveImage ? heroImageSource : fallbackImageSource
+                }
                 ref={(image) => {
                   // Check the initial error once; source changes reuse this element.
                   if (image && image !== heroImageRef.current) {
