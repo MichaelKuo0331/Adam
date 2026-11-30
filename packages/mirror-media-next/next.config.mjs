@@ -71,6 +71,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/story/amp/:slug/index.html',
+        destination: '/story/:slug',
+        permanent: true,
+      },
+      {
         source: '/external/amp/:slug',
         destination: '/external/:slug',
         permanent: true,
