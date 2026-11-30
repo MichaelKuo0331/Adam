@@ -1,6 +1,9 @@
-const GCP_PROJECT_ID = 'mirrormedia-1470651750304'
-
 // The following variables are from environment variables
+
+// GCP project that receives Cloud Logging entries (API routes) and the trace
+// path in server-side logs. Server-side only; the browser bundle keeps the
+// default because the name has no NEXT_PUBLIC_ prefix.
+const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || 'mirrormedia-1470651750304'
 
 const ENV = process.env.NEXT_PUBLIC_ENV || 'local'
 const IS_PREVIEW_MODE = process.env.NEXT_PUBLIC_IS_PREVIEW_MODE === 'true'
