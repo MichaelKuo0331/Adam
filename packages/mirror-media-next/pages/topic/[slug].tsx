@@ -62,6 +62,7 @@ function TopicPage({ headerData, viewModel }: TopicPageProps) {
           layoutKind={layoutKind}
           slideshowImages={slideshowImages}
           topic={topic}
+          title={topic.name}
         />
         {isWineTopic(topic.slug) ? (
           <WineWarning categories={[{ slug: 'wine' }]} />
