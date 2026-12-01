@@ -9,6 +9,7 @@ import { Typography } from '@/components/ui/typography'
 import { ENV } from '@/config/index.mjs'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
+import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
 import {
   type ArticleListItemSource,
@@ -45,6 +46,7 @@ type ColumnPageProps = {
   gqlPostsCount: number
   headerData: ShellHeaderData
   posts: ArticleListItemData[]
+  postsCount: number
   section: { name: string; slug: string }
 }
 
@@ -53,6 +55,7 @@ export default function ColumnPage({
   gqlPostsCount,
   headerData,
   posts,
+  postsCount,
   section,
 }: ColumnPageProps) {
   const { shouldShowAd, isLogInProcessFinished } = useDisplayAd()
@@ -65,6 +68,7 @@ export default function ColumnPage({
         head={{ title: `${section.name}` }}
         headerData={{ ...headerData, activeNavigationSlug: section.slug }}
       >
+        <ItemListJsonLd items={posts} totalCount={postsCount} />
         <ListPageMain>
           <GPT_Placeholder
             shouldShowAd={shouldShowAd}
@@ -228,6 +232,7 @@ export const getServerSideProps = (async ({ req, res }) => {
       gqlPostsCount,
       headerData,
       posts,
+      postsCount: jsonPosts.length + gqlPostsCount,
       section,
     },
   }
