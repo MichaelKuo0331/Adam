@@ -9,6 +9,7 @@ import { Typography } from '@/components/ui/typography'
 import { ENV } from '@/config/index.mjs'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
+import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
 import {
   type ArticleListItemSource,
@@ -59,6 +60,7 @@ export default function SectionPage({
         head={{ title: section.name }}
         headerData={{ ...headerData, activeNavigationSlug: section.slug }}
       >
+        <ItemListJsonLd items={posts} totalCount={postsCount} />
         <ListPageMain>
           <GPT_Placeholder
             shouldShowAd={shouldShowAd}

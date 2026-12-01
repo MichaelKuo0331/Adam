@@ -11,6 +11,7 @@ import { SITE_DESCRIPTION } from '@/constants'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
 import AuthorArticles from '@/modules/author/components/author-articles'
+import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
 import {
   type ArticleListItemSource,
@@ -60,6 +61,7 @@ export default function AuthorPage({
         }}
         headerData={headerData}
       >
+        <ItemListJsonLd items={posts} totalCount={postsCount} />
         <ListPageMain>
           <GPT_Placeholder
             shouldShowAd={shouldShowAd}

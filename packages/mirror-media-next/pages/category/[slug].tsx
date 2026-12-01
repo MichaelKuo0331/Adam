@@ -7,7 +7,7 @@ import { GPT_Placeholder } from '@/components/ads/gpt/gpt-placeholder'
 import WineWarning from '@/components/shared/wine-warning'
 import { PageShell } from '@/components/shell/page-shell'
 import { Typography } from '@/components/ui/typography'
-import { ENV, SITE_URL } from '@/config/index.mjs'
+import { ENV } from '@/config/index.mjs'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
 import {
@@ -17,6 +17,7 @@ import {
 } from '@/modules/category/category-data'
 import type { CategorySummary } from '@/modules/category/category-types'
 import CategoryArticles from '@/modules/category/components/category-articles'
+import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
 import {
   type ArticleListItemSource,
@@ -72,37 +73,13 @@ export default function CategoryPage({
   const sectionSlug = category.sections[0]?.slug ?? ''
   const GptPageKey = getSectionGPTPageKey(isPremium ? 'member' : sectionSlug)
 
-  const postJsonData = posts.slice(3).map((post, index) => {
-    return {
-      '@type': 'ListItem',
-      position: index + 1 + '',
-      item: {
-        '@type': 'NewsArticle',
-        url: `https://${SITE_URL}/story/${post.slug}`,
-        headline: post.title,
-        image: post.heroImage?.resized?.w1200 || '',
-        dateCreated: post.publishedDate,
-      },
-    }
-  })
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    numberOfItems: '5',
-    itemListElement: postJsonData,
-  }
-
   return (
     <>
       <PageShell
         head={{ title: `${category.name}` }}
         headerData={{ ...headerData, activeNavigationSlug: sectionSlug }}
       >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <ItemListJsonLd items={posts} totalCount={postsCount} />
         <ListPageMain>
           <GPT_Placeholder
             shouldShowAd={shouldShowAd}

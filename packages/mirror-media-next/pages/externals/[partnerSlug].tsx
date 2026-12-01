@@ -15,6 +15,7 @@ import { useDisplayAd } from '@/hooks/useDisplayAd'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
 import PartnerArticles from '@/modules/externals/components/partner-articles'
 import { toExternalListItemData } from '@/modules/externals/externals-data'
+import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import { getLogTraceObject } from '@/utils'
@@ -79,6 +80,7 @@ export default function ExternalPartnerPage({
         }}
         headerData={headerData}
       >
+        <ItemListJsonLd items={externals} totalCount={externalsCount} />
         <ListPageMain>
           <GPT_Placeholder
             shouldShowAd={shouldShowAd}
