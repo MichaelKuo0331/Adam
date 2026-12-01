@@ -31,7 +31,7 @@ function TopicPageBody({
       <TopicHero slideshowImages={slideshowImages} topic={topic} />
       {title && (
         <h1 className="mx-auto w-full max-w-82.5 self-start pb-6 text-2xl font-bold text-mm-base-300 md:max-w-[1280px] md:max-xl:px-23 lg:px-12.5">
-          精選專區 / {title}
+          {title}
         </h1>
       )}
       {isGroup ? (
