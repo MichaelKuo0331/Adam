@@ -22,7 +22,7 @@ export function LilithAtomicBlock({ entity }: { entity: RawDraftEntity }) {
    - `'normal'`：所有使用 `PostLayout` 的文章共用此渲染模式，不再以文章類型分流。
      舊版一般文章傳的也是 `'normal'`。
      lilith 會依 `contentLayout` 改變樣式的只有 `ImageBlock`、`InfoBoxBlock`
-     （例如 `'premium'`）及各 block 的 `'amp'` 分支，而 `image`、`INFOBOX`
+     （例如 `'premium'`），而 `image`、`INFOBOX`
      在 `Blocks` 目前用自己的元件，不會走到這裡。
    - 不傳 `firstImageAdComponent`：只有 `ImageBlock` 會用到，圖片不會走到這裡。
    - 回傳的 `editable: false` 是給 draft-js `Editor` 的設定，這裡沒有用 `Editor`。

@@ -1,11 +1,13 @@
-import { Fragment, useMemo, useRef, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import NextImage from 'next/image'
+import Image from '@readr-media/react-image'
 import type { RawDraftContentState } from 'draft-js'
 import { CircleDollarSignIcon } from 'lucide-react'
 
 import { Badge, Link, Typography } from '@/components/ui'
 import { SITE_BASE_PATH, SITE_URL } from '@/config/index.mjs'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
+import { toImageSet } from '@/modules/list-article/list-article-data'
 import { RelatedStory, StoryPost } from '@/modules/story/story-types'
 
 import { Blocks, renderTextWithLinks } from './blocks'
@@ -166,42 +168,6 @@ export default function PostLayout(props: PostLayoutProps) {
     () => getTextParagraphOrdinals(content.blocks),
     [content.blocks]
   )
-  const SIZES_HERO =
-    '(min-width: 1280px) 720px, (min-width: 1024px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 48px), calc(100vw - 16px)'
-  const webpSrcSet = buildSrcSet(heroImage?.resizedWebp)
-  const defaultSrcSet = buildSrcSet(heroImage?.resized)
-  const heroImageSource =
-    heroImage?.resized?.w1200 ||
-    heroImage?.resized?.w1600 ||
-    heroImage?.resized?.original ||
-    DEFAULT_OG_IMAGE_URL
-  const [failedWebpSrcSet, setFailedWebpSrcSet] = useState<string>()
-  const [failedImageSource, setFailedImageSource] = useState<string>()
-  const [failedOriginalSource, setFailedOriginalSource] = useState<string>()
-  const heroImageRef = useRef<HTMLImageElement | null>(null)
-  const showResponsiveImage = failedImageSource !== heroImageSource
-  const originalFallbackSource = defaultSrcSet
-    ? heroImage?.resized?.original
-    : undefined
-  const fallbackImageSource =
-    originalFallbackSource && originalFallbackSource !== failedOriginalSource
-      ? originalFallbackSource
-      : DEFAULT_OG_IMAGE_URL
-  const showWebpSource =
-    showResponsiveImage && webpSrcSet && webpSrcSet !== failedWebpSrcSet
-  const handleHeroImageError = () => {
-    if (showWebpSource) {
-      setFailedWebpSrcSet(webpSrcSet)
-    } else if (showResponsiveImage) {
-      setFailedImageSource(heroImageSource)
-    } else if (fallbackImageSource !== DEFAULT_OG_IMAGE_URL) {
-      setFailedOriginalSource(fallbackImageSource)
-    }
-  }
-  const rawHeroWidth = heroImage?.imageFile?.width
-  const rawHeroHeight = heroImage?.imageFile?.height
-  const heroWidth = rawHeroWidth && rawHeroHeight ? rawHeroWidth : undefined
-  const heroHeight = rawHeroWidth && rawHeroHeight ? rawHeroHeight : undefined
 
   const summary = useMemo(() => {
     return content.blocks
@@ -376,37 +342,19 @@ export default function PostLayout(props: PostLayoutProps) {
               onError={() => setFailedVideoSource(heroVideoSource)}
             />
           ) : (
-            <picture className="block">
-              {showWebpSource && (
-                <source
-                  type="image/webp"
-                  srcSet={webpSrcSet}
-                  sizes={SIZES_HERO}
-                />
-              )}
-              <img
-                className="h-auto w-full"
-                srcSet={showResponsiveImage ? defaultSrcSet : undefined}
-                sizes={SIZES_HERO}
-                src={
-                  showResponsiveImage ? heroImageSource : fallbackImageSource
-                }
-                ref={(image) => {
-                  // Check the initial error once; source changes reuse this element.
-                  if (image && image !== heroImageRef.current) {
-                    heroImageRef.current = image
-                    if (image.complete && image.naturalWidth === 0) {
-                      handleHeroImageError()
-                    }
-                  }
-                }}
-                onError={handleHeroImageError}
-                alt={heroCaption ?? title ?? ''}
-                width={heroWidth}
-                height={heroHeight}
-                fetchPriority="high"
-              />
-            </picture>
+            <Image
+              images={toImageSet(heroImage?.resizedWebp)}
+              alt={title ?? ''}
+              loadingImage="/images-next/loading.gif"
+              defaultImage={
+                heroImage?.resized?.original ?? DEFAULT_OG_IMAGE_URL
+              }
+              priority
+              width="100%"
+              height="auto"
+              loading="eager"
+              fetchPriority="high"
+            />
           )}
           {heroCaption && (
             <Typography
@@ -686,22 +634,4 @@ function RelativePosts({ relateds }: { relateds: StoryPost['relateds'] }) {
   }
 
   return null
-}
-
-function buildSrcSet(
-  resized?: Record<string, string | null | undefined> | null
-) {
-  if (!resized) return undefined
-  return Object.entries(resized)
-    .filter(
-      ([key, value]) =>
-        !['original', '__typename'].includes(key) && Boolean(value)
-    )
-    .sort(
-      (a, b) =>
-        parseInt(a[0].replace('w', ''), 10) -
-        parseInt(b[0].replace('w', ''), 10)
-    )
-    .map(([key, value]) => `${value} ${key.replace('w', '')}w`)
-    .join(', ')
 }

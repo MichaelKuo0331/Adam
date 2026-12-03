@@ -61,6 +61,7 @@ function TopicPage({ headerData, viewModel }: TopicPageProps) {
           layoutKind={layoutKind}
           slideshowImages={slideshowImages}
           topic={topic}
+          title={topic.name}
         />
         {isWineTopic(topic.slug) ? (
           <WineWarning categories={[{ slug: 'wine' }]} />
@@ -80,7 +81,6 @@ export const getServerSideProps = (async ({ query, req, res }) => {
         cachePolicy: 'max-age',
         cacheTime: 300,
         sharedCacheTime: 300,
-        staleWhileRevalidate: 3600,
       },
       req.url
     )

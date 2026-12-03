@@ -1,6 +1,9 @@
-const GCP_PROJECT_ID = 'mirrormedia-1470651750304'
-
 // The following variables are from environment variables
+
+// GCP project that receives Cloud Logging entries (API routes) and the trace
+// path in server-side logs. Server-side only; the browser bundle keeps the
+// default because the name has no NEXT_PUBLIC_ prefix.
+const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || 'mirrormedia-1470651750304'
 
 const ENV = process.env.NEXT_PUBLIC_ENV || 'local'
 const IS_PREVIEW_MODE = process.env.NEXT_PUBLIC_IS_PREVIEW_MODE === 'true'
@@ -12,8 +15,6 @@ const GOOGLE_SHEETS_PRIVATE_KEY = (
   process.env.GOOGLE_SHEETS_PRIVATE_KEY ?? ''
 ).replace(/\\n/g, '\n')
 const GOOGLE_SHEETS_CLIENT_EMAIL = process.env.GOOGLE_SHEETS_CLIENT_EMAIL
-const WEEKLY_START_TS = process.env.WEEKLY_START_TS ?? ''
-const WEEKLY_END_TS = process.env.WEEKLY_END_TS ?? ''
 // Runtime overrides for backend hosts (hostname only, no scheme), read when the
 // server starts. They only take effect in server code (SSR, API routes): the
 // browser bundle never receives env vars without the NEXT_PUBLIC_ prefix, so
@@ -435,6 +436,4 @@ export {
   URL_STATIC_TOPICS,
   WEEKLY_API_SERVER_ORIGIN,
   WEEKLY_API_SERVER_YOUTUBE_ENDPOINT,
-  WEEKLY_END_TS,
-  WEEKLY_START_TS,
 }
