@@ -98,9 +98,7 @@ function getFormattedPageType(
     case pathname.startsWith('/topic/'):
       return 'topic'
 
-    case pathname.startsWith('/section/') ||
-      pathname.startsWith('/premiumsection/') ||
-      pathname.startsWith('/externals/'):
+    case pathname.startsWith('/section/') || pathname.startsWith('/externals/'):
       return 'section'
 
     case pathname.startsWith('/category/'):

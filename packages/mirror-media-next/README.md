@@ -167,30 +167,24 @@ packages/mirror-media-next/
 
 Target map（目標架構圖）可以列出尚未完成的 ownership，但不以 `.gitkeep`、空 barrel 或 placeholder（占位檔）製造實體目錄。`components/common/`、`components/shell/`、`modules/<capability>/components/` 與任何 shared capability module（共用能力模組）仍必須由真實 consumer（使用端）與明確 ownership 賺得。
 
-### Current Podcast migration state（Podcast 目前遷移狀態）
+### Podcast ownership（Podcast 所有權）
 
-目前 type／data 已進入 capability module；六個 JavaScript UI 仍是 Legacy capability UI bridge（舊版能力 UI 橋接）：
+Podcast 的型別、資料處理與 UI 均由 `modules/podcast/` 持有，頁面保留路由組合與 `getServerSideProps`：
 
 ```text
 packages/mirror-media-next/
-├── pages/
-│   └── podcasts/
-│       └── index.tsx                   # Route composition + GSSP
-├── modules/
-│   └── podcast/
-│       ├── podcast-types.ts
-│       └── podcast-data.ts
-└── components/
-    └── podcast/                        # Legacy capability UI bridge
-        ├── audio-player.js
-        ├── author-select-dropdown.js
-        ├── play-pause-button.js
-        ├── podcast-card.js
-        ├── podcast-list.js
-        └── podcast-modal.js
+├── pages/podcasts/index.tsx             # Route composition + GSSP
+└── modules/podcast/
+    ├── podcast-types.ts
+    ├── podcast-data.ts
+    └── components/
+        ├── audio-player.tsx
+        ├── author-select-dropdown.tsx
+        ├── play-pause-button.tsx
+        ├── podcast-card.tsx
+        ├── podcast-list.tsx
+        └── podcast-modal.tsx
 ```
-
-Legacy bridge 不承接新的 ownership。等六個元件完成 `.tsx` 遷移、互動與無障礙驗證，並將所有 consumers 更新到 `modules/podcast/components/` 後，刪除 `components/podcast/` 舊路徑。執行時程與 owner 放在 local-only execution 文件，不寫入這份長期架構表。
 
 ### Ownership and placement（所有權與放置規則）
 
@@ -363,8 +357,6 @@ ref: https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html#cas
 | NEWEBPAY_PAPERMAG_IV               | 字串       | `'newebpay-papermag-iv'`  | 藍新商店 iv                                                                                                                                                                                                                                                                                                    |
 | GOOGLE_SHEETS_PRIVATE_KEY          | 字串(JSON) | `''`                      | 呼叫 google sheet API 所使用的 service account token 資訊                                                                                                                                                                                                                                                      |
 | GOOGLE_SHEETS_CLIENT_EMAIL         | 字串       | `undefined`               | 呼叫 google sheet API 所使用的 service account 名稱                                                                                                                                                                                                                                                            |
-| GOOGLE_SHEETS_CLIENT_ID            | 字串       | `undefined`               | 呼叫 google sheet API 所使用的 service account ID                                                                                                                                                                                                                                                              |
-| GOOGLE_SHEET_SLOT_ID               | 字串       | `undefined`               | 抽獎資訊所使用的 spreadsheet ID                                                                                                                                                                                                                                                                                |
 | GCP_PROJECT_ID                     | 字串       | 正式環境專案 ID           | Server-side（API routes、SSR）寫入 Cloud Logging 與 log trace 路徑所用的 GCP 專案 ID；未設定時使用 `mirrormedia-1470651750304`                                                                                                                                                                                 |
 | STORY_GQL_ENDPOINT                 | 字串       | 依 `NEXT_PUBLIC_ENV` 決定 | 覆寫 story GraphQL endpoint；未設定時使用各環境預設值                                                                                                                                                                                                                                                          |
 | WEEKLY_API_SERVER_ORIGIN_SERVER    | 字串       | 依 `NEXT_PUBLIC_ENV` 決定 | 覆寫 server-side（SSR、API routes）呼叫 weekly API server 的 hostname（不含 scheme）；未設定時使用各環境預設值。瀏覽器端不讀這個變數，仍使用各環境預設值                                                                                                                                                       |

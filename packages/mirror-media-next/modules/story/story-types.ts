@@ -33,18 +33,6 @@ export type StoryPost = StoryPostQueryResult & {
   faqs_algo: FaqsAlgo | null
 }
 
-// This page only ever renders full (non-trimmed) content.
-export type PostContent = {
-  type: 'fullContent'
-  data: RawDraftContentState
-  isLoaded: boolean
-}
-
-export type StoryLayoutType =
-  | 'style-normal'
-  | 'style-photography'
-  | 'style-wide'
-
 export type RelatedStory = Omit<Related, 'heroImage'> & {
   id: string
   slug: string

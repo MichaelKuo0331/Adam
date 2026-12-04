@@ -3,7 +3,6 @@ import Head from 'next/head'
 
 import WineWarning from '@/components/shared/wine-warning'
 import { PageShell } from '@/components/shell/page-shell'
-import SlotAndBanner from '@/components/slot/slot-and-banner'
 import { ENV } from '@/config/index.mjs'
 import { TopicPageBody } from '@/modules/topic/components/topic-page-body'
 import { isWineTopic, loadTopicPage } from '@/modules/topic/topic-data'
@@ -67,7 +66,6 @@ function TopicPage({ headerData, viewModel }: TopicPageProps) {
         {isWineTopic(topic.slug) ? (
           <WineWarning categories={[{ slug: 'wine' }]} />
         ) : null}
-        <SlotAndBanner />
       </PageShell>
     </>
   )

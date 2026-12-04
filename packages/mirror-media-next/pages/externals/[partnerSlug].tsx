@@ -56,7 +56,7 @@ export default function ExternalPartnerPage({
    * external 沒有 section，是由 partner 的 `showOnIndex` 代替：真的算「時事」，
    * 否則算「生活」。
    *
-   * 舊版這段推導在 `components/externals/externals-list.js` 裡，從
+   * 舊版列表元件從
    * `renderList[0].partner.showOnIndex` 取第 1 筆 item 的 `partner.showOnIndex`。
    * 去抓 gptPageKey
    * 現在列表共用 `ArticleList`，它收的 `ArticleListItemData` 沒有 `partner` 欄位

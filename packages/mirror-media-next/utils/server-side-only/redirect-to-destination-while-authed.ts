@@ -4,6 +4,9 @@ import type { GetServerSideProps, PreviewData } from 'next'
 import type { IncomingHttpHeaders } from 'http'
 import type { ParsedUrlQuery } from 'querystring'
 
+import { SITE_BASE_PATH } from '@/config/index.mjs'
+import { getLoginDestination } from '@/utils/login-destination'
+
 import type {
   Dictionary,
   SSRPropsContext,
@@ -45,56 +48,18 @@ function normalizeDestination(
   currentQuery: ParsedUrlQuery,
   reqHeaders: IncomingHttpHeaders
 ): NormalizedDestination {
-  const protocol = reqHeaders['x-forwarded-proto']?.toString() || 'http'
+  const protocol =
+    reqHeaders['x-forwarded-proto']?.toString().split(',')[0].trim() || 'http'
   const host = reqHeaders.host
-
-  let targetPath = '/premiumsection/member' // Default path
-  let queryParamsFromDestination = new URLSearchParams()
-
-  const destinationValue = currentQuery.destination
-  if (destinationValue) {
-    const destString = Array.isArray(destinationValue)
-      ? destinationValue[0]
-      : destinationValue
-    if (typeof destString === 'string' && destString.trim() !== '') {
-      try {
-        // Try to parse as a full URL first
-        const fullUrl = new URL(destString)
-        targetPath = fullUrl.pathname
-        queryParamsFromDestination = new URLSearchParams(fullUrl.search)
-      } catch (e) {
-        // If not a full URL, treat as a path (may include query string)
-        // Use a dummy base to parse path and its query string separately
-        try {
-          const pathOnlyUrl = new URL(destString, 'http://dummybase')
-          targetPath = pathOnlyUrl.pathname
-          queryParamsFromDestination = new URLSearchParams(pathOnlyUrl.search)
-        } catch (parseError) {
-          // If destString is not a valid path or URL component, stick to default.
-          // console.warn('Could not parse destination as URL or path:', destString, parseError);
-        }
-      }
-    }
-  }
-
-  // Merge query parameters: start with those from the destination,
-  // then add/override with any other parameters from the original request.
-  const finalSearchParams = new URLSearchParams(queryParamsFromDestination)
-  const originalRequestParams = createUrlSearchParamsFromQuery(currentQuery)
-  originalRequestParams.delete('destination') // Don't re-add 'destination' itself
-
-  originalRequestParams.forEach((value, key) => {
-    finalSearchParams.set(key, value)
-  })
-
-  const finalQueryString = finalSearchParams.toString()
-  const finalPathAndQuery =
-    targetPath + (finalQueryString ? `?${finalQueryString}` : '')
-
-  let finalFullUrl = null
-  if (host) {
-    finalFullUrl = `${protocol}://${host}${finalPathAndQuery}`
-  }
+  const target = new URL(
+    getLoginDestination(
+      currentQuery,
+      `${protocol}://${host || 'localhost'}`,
+      SITE_BASE_PATH
+    )
+  )
+  const finalPathAndQuery = `${target.pathname}${target.search}${target.hash}`
+  const finalFullUrl = host ? target.href : null
 
   return { finalPathAndQuery, finalFullUrl }
 }

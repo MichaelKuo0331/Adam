@@ -6,7 +6,7 @@ import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import { getArticleHref, transformTimeDataIntoDotFormat } from '@/utils'
 import type { StoryList } from '@/utils/gtm/story-list'
 
-import type { ArticleStyle, AsideArticle } from '../aside-types'
+import type { AsideArticle } from '../aside-types'
 
 type AsideArticleItemProps = {
   article: AsideArticle
@@ -23,9 +23,7 @@ export function AsideArticleItem({
       data-story-list={storyList}
       href={getArticleHref(
         article.slug,
-        // The JSON is not validated down to the style names, and only
-        // 'campaign' and 'projects' change the href anyway.
-        article.style as ArticleStyle,
+        article.style,
         /*
           此 component 是從舊的 story 頁移植過來，
           因為新版 v4 週刊，category 等相關頁面都有 <aside> 的設計

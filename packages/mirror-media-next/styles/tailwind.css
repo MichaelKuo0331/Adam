@@ -150,6 +150,24 @@
   --mm-z-shell-overlay-content: 2501;
   --mm-z-shell-popover: 2600;
   --mm-z-shell-top: 10000;
+
+  --animate-podcast-pulse: podcast-pulse 1.2s infinite;
+  --animate-podcast-marquee: podcast-marquee 18s linear infinite;
+
+  @keyframes podcast-pulse {
+    50% {
+      transform: scale(1.15);
+    }
+  }
+
+  @keyframes podcast-marquee {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
 }
 
 @layer theme {

@@ -93,10 +93,6 @@ export default {}
  */
 
 /**
- * @typedef {'article'| 'wide' | 'projects' | 'photography' | 'script' | 'campaign' | 'readr'} ArticleStyle
- */
-
-/**
  * @typedef {Object} RawData - raw data property of article
  * @property {Object} brief - short content of article
  * @property {ApiData[]} brief.apiData - api Data of article
@@ -108,7 +104,7 @@ export default {}
  * @property {String} redirect - redirect url, if this property is not empty string, then redirect to other url when user enter
  * @property {Section[]} sections - which sections does this article belong to
  * @property {String} slug - article slug
- * @property {ArticleStyle} style - article type, script and readr is unknown usage
+ * @property {string | null | undefined} style - raw CMS style used for special-route links
  * @property {String} title - article title
  * @property {String} _id - article unique id
  *

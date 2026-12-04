@@ -62,7 +62,7 @@ function Subscribe({ flashNewsData = [], sectionsData = [], topicsData = [] }) {
             由於您為鏡週刊的 VIP ， VIP 期間不須付款即享會員專區文章暢讀。
             若您有意願付費支持，請於期間後再付款。
           </Text>
-          <PrimaryBlueBtn title="回會員專區" href="/premiumsection/member" />
+          <PrimaryBlueBtn title="回首頁" href="/" />
         </BlankCard>
       </PageWrapper>
     </Layout>

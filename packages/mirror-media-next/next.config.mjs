@@ -59,6 +59,17 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Redirect old member overview links to the homepage after retiring the pages.
+      {
+        source: '/premiumsection/member',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/section/member',
+        destination: '/',
+        permanent: true,
+      },
       // currently, donation page will redirect user to external page
       {
         source: '/donate',

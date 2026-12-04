@@ -19,10 +19,11 @@ export function LilithAtomicBlock({ entity }: { entity: RawDraftEntity }) {
    - `getType: () => 'atomic'`：`atomicBlockRenderer` 只用 `getType()` 判斷是否為
      atomic block，不是才回傳 `null`。這裡只會從 `Blocks` 的 `atomic` 分支呼叫，
      所以寫死 `'atomic'`。
-   - `'normal'`：只有 `style-normal` 的文章會用 `PostLayout`，舊版一般文章
-     （`components/story/normal/article-content.js`）傳的也是 `'normal'`。lilith 會依
-     `contentLayout` 改變樣式的只有 `ImageBlock`、`InfoBoxBlock`（例如 `'premium'`），
-     而 `image`、`INFOBOX` 在 `Blocks` 目前用自己的元件，不會走到這裡。
+   - `'normal'`：所有使用 `PostLayout` 的文章共用此渲染模式，不再以文章類型分流。
+     舊版一般文章傳的也是 `'normal'`。
+     lilith 會依 `contentLayout` 改變樣式的只有 `ImageBlock`、`InfoBoxBlock`
+     （例如 `'premium'`），而 `image`、`INFOBOX`
+     在 `Blocks` 目前用自己的元件，不會走到這裡。
    - 不傳 `firstImageAdComponent`：只有 `ImageBlock` 會用到，圖片不會走到這裡。
    - 回傳的 `editable: false` 是給 draft-js `Editor` 的設定，這裡沒有用 `Editor`。
   */

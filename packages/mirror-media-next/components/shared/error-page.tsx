@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 import { useRouter } from 'next/router'
-import styled from 'styled-components'
+
+import { Button } from '@/components/ui/button'
 
 type ErrorPageProps = {
   // An HTTP status code, so only for server-rendered error pages. A client-side
@@ -10,78 +11,6 @@ type ErrorPageProps = {
   showRetry?: boolean
   showGoHome?: boolean
 }
-
-const Page = styled.div`
-  height: 100vh;
-  background-color: #f2f2f2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-`
-
-const MsgContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 260px;
-  margin-top: 140px;
-`
-
-const H1 = styled.h1`
-  font-weight: 400;
-  font-size: 128px;
-  line-height: 120%;
-  color: #61b8c6;
-`
-
-const Text = styled.p`
-  font-weight: 500;
-  font-size: 24px;
-  color: #61b8c6;
-`
-
-const Actions = styled.div`
-  display: flex;
-  gap: 12px;
-  margin-top: 24px;
-`
-
-const ActionButton = styled.button`
-  padding: 8px 20px;
-  border: 1px solid #61b8c6;
-  border-radius: 38px;
-  font-weight: 500;
-  font-size: 16px;
-  white-space: nowrap;
-
-  &:hover {
-    cursor: pointer;
-    transition: 0.1s ease-in;
-  }
-
-  &:focus {
-    outline: 0;
-  }
-`
-
-const PrimaryAction = styled(ActionButton)`
-  background-color: #61b8c6;
-  color: #ffffff;
-
-  &:hover {
-    background-color: #4c9aa6;
-    border-color: #4c9aa6;
-  }
-`
-
-const SecondaryAction = styled(ActionButton)`
-  background-color: transparent;
-  color: #61b8c6;
-
-  &:hover {
-    background-color: #ffffff;
-  }
-`
 
 export default function ErrorPage({
   code,
@@ -94,28 +23,37 @@ export default function ErrorPage({
   const canGoHome = showGoHome && router.pathname !== '/'
 
   return (
-    <Page>
-      <MsgContainer>
-        {code ? <H1>{code}</H1> : null}
-        <Text>{message}</Text>
+    <div className="flex h-screen flex-col items-center bg-[#f2f2f2]">
+      <div className="mt-35 flex w-65 flex-col items-center text-[#61b8c6]">
+        {code ? (
+          <h1 className="text-[128px] leading-[1.2] font-normal">{code}</h1>
+        ) : null}
+        <p className="text-2xl leading-normal font-medium">{message}</p>
         {(showRetry || canGoHome) && (
-          <Actions>
+          <div className="mt-6 flex gap-3">
             {showRetry && (
-              <PrimaryAction
+              <Button
+                className="h-auto rounded-[38px] border-[#61b8c6] bg-[#61b8c6] px-5 py-2 text-base leading-normal font-medium text-white duration-100 ease-in hover:border-[#4c9aa6] hover:bg-[#4c9aa6]"
                 type="button"
                 onClick={() => window.location.reload()}
+                variant="ghost"
               >
                 重新整理
-              </PrimaryAction>
+              </Button>
             )}
             {canGoHome && (
-              <SecondaryAction type="button" onClick={() => router.push('/')}>
+              <Button
+                className="h-auto rounded-[38px] border-[#61b8c6] bg-transparent px-5 py-2 text-base leading-normal font-medium text-[#61b8c6] duration-100 ease-in hover:bg-white"
+                type="button"
+                onClick={() => router.push('/')}
+                variant="ghost"
+              >
                 回首頁
-              </SecondaryAction>
+              </Button>
             )}
-          </Actions>
+          </div>
         )}
-      </MsgContainer>
-    </Page>
+      </div>
+    </div>
   )
 }

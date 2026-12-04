@@ -28,13 +28,8 @@ import { FbPagePlugin } from '@/modules/aside/components/fb-page-plugin'
 import { GoogleNewsFollow } from '@/modules/aside/components/google-news-follow'
 import { LatestArticles } from '@/modules/aside/components/latest-articles'
 import { PopularArticles } from '@/modules/aside/components/popular-articles'
-import { fetchStoryPost, getStoryLayoutType } from '@/modules/story/story-data'
-import type {
-  PostContent,
-  RelatedStory,
-  StoryLayoutType,
-  StoryPost,
-} from '@/modules/story/story-types'
+import { fetchStoryPost } from '@/modules/story/story-data'
+import type { RelatedStory, StoryPost } from '@/modules/story/story-types'
 import { useLoadMoreRelatedStories } from '@/modules/story/use-load-more-related-stories'
 import Skeleton from '@/public/images-next/skeleton.png'
 import type { StoryDataLayer } from '@/types/dataLayer'
@@ -64,35 +59,6 @@ const classNameForGTM = 'GTM-story-page-view'
 const AdultOnlyWarning = dynamic(
   () => import('@/components/story/shared/adult-only-warning')
 )
-const StoryWideStyle = dynamic(() => import('@/components/story/wide'), {
-  loading: () => (
-    <div className="fixed mx-auto my-0 h-full w-full">
-      <NextImage
-        src={Skeleton}
-        alt="loading..."
-        width={20}
-        height={20}
-        className="mx-auto my-0"
-      />
-    </div>
-  ),
-})
-const StoryPhotographyStyle = dynamic(
-  () => import('@/components/story/photography'),
-  {
-    loading: () => (
-      <div className="fixed mx-auto my-0 h-full w-full">
-        <NextImage
-          src={Skeleton}
-          alt="loading..."
-          width={20}
-          height={20}
-          className="mx-auto my-0"
-        />
-      </div>
-    ),
-  }
-)
 const PostLayout = dynamic(
   () => import('@/components/shell/article/post-layout'),
   {
@@ -121,7 +87,6 @@ type StoryPageProps = {
   postData: StoryPost
   initialRelatedStories: RelatedStory[]
   headerData: ShellHeaderData
-  storyLayoutType: StoryLayoutType
   jsonLdData: object[]
   dataLayer: StoryDataLayer
 }
@@ -130,24 +95,10 @@ export default function Story({
   postData,
   initialRelatedStories = [],
   headerData,
-  storyLayoutType,
   jsonLdData,
 }: StoryPageProps) {
-  const {
-    title,
-    slug,
-    isAdult,
-    categories,
-    content,
-    hiddenAdvertised,
-    writers,
-  } = postData
-  const postContent: PostContent = {
-    type: 'fullContent',
-    data: content ?? { blocks: [], entityMap: {} },
-    isLoaded: true,
-  }
-
+  const { title, slug, isAdult, categories, hiddenAdvertised, writers } =
+    postData
   const { shouldShowAd, isLogInProcessFinished } = useDisplayAd(
     hiddenAdvertised ?? false
   )
@@ -221,56 +172,72 @@ export default function Story({
             />
           )}
         </GPT_Placeholder>
-        {storyLayoutType === 'style-normal' && (
-          <>
-            <PostLayout
-              {...postData}
-              relativeStory={firstRelativeStory}
-              renderAdInContent={() => (
-                <GPT_Placeholder
-                  displayAt="desktop"
-                  rwd={{
-                    mobile: { width: '100%', height: 'auto', margin: '0' },
-                    tablet: { width: '100%', height: 'auto', margin: '0' },
-                    // 內文欄比預設 970px 窄，用滿寬才能把 640px 素材置中
-                    desktop: {
-                      width: '100%',
-                      height: 'auto',
-                      margin: '32px auto',
-                    },
-                  }}
+        <div className={classNameForGTM}>
+          <PostLayout
+            {...postData}
+            relativeStory={firstRelativeStory}
+            renderAdInContent={() => (
+              <GPT_Placeholder
+                displayAt="desktop"
+                rwd={{
+                  mobile: { width: '100%', height: 'auto', margin: '0' },
+                  tablet: { width: '100%', height: 'auto', margin: '0' },
+                  // 內文欄比預設 970px 窄，用滿寬才能把 640px 素材置中
+                  desktop: {
+                    width: '100%',
+                    height: 'auto',
+                    margin: '32px auto',
+                  },
+                }}
+                shouldShowAd={shouldShowAd}
+                isLogInProcessFinished={isLogInProcessFinished}
+              >
+                {shouldShowAd && (
+                  <GptAd
+                    pageKey={pageKeyForGptAd}
+                    adKey="PC_AT1"
+                    className="mx-auto block h-auto w-fit"
+                  />
+                )}
+              </GPT_Placeholder>
+            )}
+            renderMbAdInContent={(adKey) =>
+              shouldShowAd ? (
+                <GptAd
+                  pageKey={pageKeyForGptAd}
+                  adKey={adKey}
+                  className="mt-8 h-auto w-full"
+                />
+              ) : null
+            }
+            renderAdBelowRelated={() =>
+              shouldShowAd ? (
+                <GptAd
+                  pageKey={pageKeyForGptAd}
+                  adKey="MB_AT3"
+                  className="order-10 col-span-full mx-[-20px] block h-auto w-full min-[336px]:mx-auto xl:hidden"
+                />
+              ) : null
+            }
+            renderAside={(summary) => (
+              <>
+                <GPT_Placeholder_Aside
                   shouldShowAd={shouldShowAd}
                   isLogInProcessFinished={isLogInProcessFinished}
                 >
                   {shouldShowAd && (
                     <GptAd
                       pageKey={pageKeyForGptAd}
-                      adKey="PC_AT1"
-                      className="mx-auto block h-auto w-fit"
+                      adKey="PC_R1"
+                      className="hidden xl:mx-auto xl:block xl:h-auto xl:w-full"
                     />
                   )}
-                </GPT_Placeholder>
-              )}
-              renderMbAdInContent={(adKey) =>
-                shouldShowAd ? (
-                  <GptAd
-                    pageKey={pageKeyForGptAd}
-                    adKey={adKey}
-                    className="mt-8 h-auto w-full"
-                  />
-                ) : null
-              }
-              renderAdBelowRelated={() =>
-                shouldShowAd ? (
-                  <GptAd
-                    pageKey={pageKeyForGptAd}
-                    adKey="MB_AT3"
-                    className="order-10 col-span-full mx-[-20px] block h-auto w-full min-[336px]:mx-auto xl:hidden"
-                  />
-                ) : null
-              }
-              renderAside={(summary) => (
-                <>
+                </GPT_Placeholder_Aside>
+                {summary && Array.isArray(summary) && summary.length > 0 && (
+                  <ArticleSummary items={summary} />
+                )}
+                <LatestArticles sectionSlug={section?.slug ?? 'news'} />
+                <div className="sticky top-12 space-y-6">
                   <GPT_Placeholder_Aside
                     shouldShowAd={shouldShowAd}
                     isLogInProcessFinished={isLogInProcessFinished}
@@ -278,98 +245,64 @@ export default function Story({
                     {shouldShowAd && (
                       <GptAd
                         pageKey={pageKeyForGptAd}
-                        adKey="PC_R1"
-                        className="hidden xl:mx-auto xl:block xl:h-auto xl:w-full"
+                        adKey="PC_R2"
+                        className="hidden xl:mx-auto xl:my-5 xl:block xl:h-auto xl:w-full"
                       />
                     )}
                   </GPT_Placeholder_Aside>
-                  {summary && Array.isArray(summary) && summary.length > 0 && (
-                    <ArticleSummary items={summary} />
-                  )}
-                  <LatestArticles sectionSlug={section?.slug ?? 'news'} />
-                  <div className="sticky top-12 space-y-6">
-                    <GPT_Placeholder_Aside
-                      shouldShowAd={shouldShowAd}
-                      isLogInProcessFinished={isLogInProcessFinished}
-                    >
-                      {shouldShowAd && (
-                        <GptAd
-                          pageKey={pageKeyForGptAd}
-                          adKey="PC_R2"
-                          className="hidden xl:mx-auto xl:my-5 xl:block xl:h-auto xl:w-full"
-                        />
-                      )}
-                    </GPT_Placeholder_Aside>
-                    <PopularArticles placement="article" />
-                    <ArticleQuestions
-                      auto_faq={postData.auto_faq}
-                      faqs_algo={postData.faqs_algo}
-                    />
-                    <GoogleNewsFollow />
-                    <FbPagePlugin width={424} />
-                  </div>
-                </>
-              )}
-              renderNextUp={() => (
-                <NextUpPosts
-                  hiddenAdvertised={hiddenAdvertised ?? false}
-                  items={restOfRelativeStories}
-                />
-              )}
-              renderDable={() => (
-                <>
-                  {shouldShowAd && (
-                    <>
-                      <div className="hidden xl:flex xl:min-h-62.5 xl:w-full xl:items-center xl:justify-between xl:pb-4">
-                        <GptAd
-                          adKey="PC_E1"
-                          pageKey={pageKeyForGptAd}
-                          className="hidden h-auto w-full xl:m-0 xl:block"
-                        />
-                        <GptAd
-                          adKey="PC_E2"
-                          pageKey={pageKeyForGptAd}
-                          className="hidden h-auto w-full xl:m-0 xl:block"
-                        />
-                      </div>
-                      <DableAd
-                        breakpoint="xl"
-                        className="mx-2 md:mx-0 md:min-h-260"
-                      />
-                    </>
-                  )}
-                </>
-              )}
-            />
-
-            {shouldShowAd && (
-              <GptAd
-                pageKey={pageKeyForGptAd}
-                adKey="MB_E1"
-                className="mx-auto my-6 block h-auto w-full xl:hidden"
+                  <PopularArticles placement="article" />
+                  <ArticleQuestions
+                    auto_faq={postData.auto_faq}
+                    faqs_algo={postData.faqs_algo}
+                  />
+                  <GoogleNewsFollow />
+                  <FbPagePlugin width={424} />
+                </div>
+              </>
+            )}
+            renderNextUp={() => (
+              <NextUpPosts
+                hiddenAdvertised={hiddenAdvertised ?? false}
+                items={restOfRelativeStories}
               />
             )}
-            {shouldShowAd && section?.slug === 'carandwatch' && (
-              <GPTFloatingAd pageKey={pageKeyForGptAd} />
+            renderDable={() => (
+              <>
+                {shouldShowAd && (
+                  <>
+                    <div className="hidden xl:flex xl:min-h-62.5 xl:w-full xl:items-center xl:justify-between xl:pb-4">
+                      <GptAd
+                        adKey="PC_E1"
+                        pageKey={pageKeyForGptAd}
+                        className="hidden h-auto w-full xl:m-0 xl:block"
+                      />
+                      <GptAd
+                        adKey="PC_E2"
+                        pageKey={pageKeyForGptAd}
+                        className="hidden h-auto w-full xl:m-0 xl:block"
+                      />
+                    </div>
+                    <DableAd
+                      breakpoint="xl"
+                      className="mx-2 md:mx-0 md:min-h-260"
+                    />
+                  </>
+                )}
+              </>
             )}
-          </>
-        )}
-        {storyLayoutType === 'style-photography' && (
-          <StoryPhotographyStyle
-            postData={postData}
-            postContent={postContent}
-            classNameForGTM={classNameForGTM}
-            allRelatedStories={allRelatedStories}
           />
-        )}
-        {storyLayoutType === 'style-wide' && (
-          <StoryWideStyle
-            postData={postData}
-            postContent={postContent}
-            classNameForGTM={classNameForGTM}
-            allRelatedStories={allRelatedStories}
-          />
-        )}
+
+          {shouldShowAd && (
+            <GptAd
+              pageKey={pageKeyForGptAd}
+              adKey="MB_E1"
+              className="mx-auto my-6 block h-auto w-full xl:hidden"
+            />
+          )}
+          {shouldShowAd && section?.slug === 'carandwatch' && (
+            <GPTFloatingAd pageKey={pageKeyForGptAd} />
+          )}
+        </div>
         <WineWarning categories={nonNullCategories} />
         {isAdult && <AdultOnlyWarning isAdult={true} />}
         {noCategoryOfWineSlug && (
@@ -426,7 +359,7 @@ export const getServerSideProps: GetServerSideProps<
     }
     const { style } = postData
     /**
-     * If post style is 'projects' or '', redirect to certain route.
+     * If post style is 'projects' or 'campaign', redirect to certain route.
      *
      * There is no `/projects` or `/campaign` pages in mirror-media-next, when user enter path `/projects/_slug` or `/campaign`,
      * Load balancer hosted by Google Cloud Platform will help us to get page content of project or campaign page.
@@ -441,20 +374,6 @@ export const getServerSideProps: GetServerSideProps<
       }
     }
 
-    // Check if the post data has content in the brief or content fields
-    const shouldCheckHasContent =
-      style === 'article' || style === 'wide' || style === 'photography'
-
-    if (shouldCheckHasContent) {
-      const hasBrief = hasContentInRawContentBlock(postData.brief)
-      const hasFullContent = hasContentInRawContentBlock(postData.content)
-
-      // If none of the fields have content, return notFound as true
-      if (!hasBrief && !hasFullContent) {
-        return { notFound: true }
-      }
-    }
-
     if (postData.redirect) {
       const redirectResult = handleStoryPageRedirect(postData.redirect)
       if (redirectResult) {
@@ -462,7 +381,15 @@ export const getServerSideProps: GetServerSideProps<
       }
     }
 
-    const storyLayoutType = getStoryLayoutType(style)
+    // Check all posts that stay on this route, regardless of their style.
+    const hasBrief = hasContentInRawContentBlock(postData.brief)
+    const hasFullContent = hasContentInRawContentBlock(postData.content)
+
+    // If none of the fields have content, return notFound as true
+    if (!hasBrief && !hasFullContent) {
+      return { notFound: true }
+    }
+
     const headerData = await fetchShellHeaderData({
       logFields: globalLogFields,
     })
@@ -476,7 +403,6 @@ export const getServerSideProps: GetServerSideProps<
         postData: clientStoryPost,
         initialRelatedStories,
         headerData,
-        storyLayoutType,
         jsonLdData,
         dataLayer: buildStoryDataLayer(postData),
       },

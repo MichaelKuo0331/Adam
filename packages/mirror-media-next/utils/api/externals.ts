@@ -23,6 +23,11 @@ const fetchExternalsByPartnerSlug = (
   })
 }
 
+const warmlifeFilter = {
+  state: { equals: 'published' },
+  partner: { showOnIndex: { equals: false } },
+}
+
 const fetchExternalsWhichPartnerIsNotShowOnIndex = (
   page: number,
   renderPageSize: number
@@ -33,10 +38,7 @@ const fetchExternalsWhichPartnerIsNotShowOnIndex = (
       take: renderPageSize * 2,
       skip: (page - 1) * renderPageSize * 2,
       orderBy: { publishedDate: 'desc' },
-      filter: {
-        state: { equals: 'published' },
-        partner: { showOnIndex: { equals: false } },
-      },
+      filter: warmlifeFilter,
     },
   })
 }
@@ -51,4 +53,5 @@ export type ExternalsQueryResult = Awaited<
 export {
   fetchExternalsByPartnerSlug,
   fetchExternalsWhichPartnerIsNotShowOnIndex,
+  warmlifeFilter,
 }

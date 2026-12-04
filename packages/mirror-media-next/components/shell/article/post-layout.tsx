@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import NextImage from 'next/image'
 import Image from '@readr-media/react-image'
 import type { RawDraftContentState } from 'draft-js'
@@ -49,6 +49,7 @@ type PostLayoutProps = Pick<
   | 'publishedDate'
   | 'updatedAt'
   | 'heroImage'
+  | 'heroVideo'
   | 'heroCaption'
   | 'photographers'
   | 'camera_man'
@@ -57,6 +58,7 @@ type PostLayoutProps = Pick<
   | 'vocals'
   | 'extend_byline'
   | 'writers'
+  | 'writersInInputOrder'
   | 'brief'
   | 'content'
   | 'tags'
@@ -106,6 +108,7 @@ export default function PostLayout(props: PostLayoutProps) {
     publishedDate,
     updatedAt,
     heroImage,
+    heroVideo,
     heroCaption,
     photographers,
     camera_man,
@@ -114,6 +117,7 @@ export default function PostLayout(props: PostLayoutProps) {
     vocals,
     extend_byline,
     writers,
+    writersInInputOrder,
     brief,
     content,
     tags,
@@ -128,6 +132,13 @@ export default function PostLayout(props: PostLayoutProps) {
     renderNextUp,
     renderDable,
   } = props
+
+  const orderedWriters = writersInInputOrder?.length
+    ? writersInInputOrder
+    : writers
+  const heroVideoSource = getHeroVideoSource(heroVideo?.videoSrc)
+  const [failedVideoSource, setFailedVideoSource] = useState<string>()
+  const showHeroVideo = heroVideoSource && heroVideoSource !== failedVideoSource
 
   const theme: ElementVariantProps['theme'] = isAdvertised
     ? 'marketing'
@@ -175,7 +186,7 @@ export default function PostLayout(props: PostLayoutProps) {
 
   return (
     <div className="max-w-7xl pt-4 md:mx-6 md:grid-cols-12 lg:px-10 xl:mx-auto xl:grid xl:grid-cols-[repeat(12,minmax(0,1fr))_424px] xl:gap-x-14">
-      <article className="relative grid-cols-subgrid space-y-7 gap-x-0 xl:col-span-12 xl:grid xl:grid-rows-[repeat(5,min-content)_auto]">
+      <article className="relative min-w-0 grid-cols-subgrid space-y-7 gap-x-0 xl:col-span-12 xl:grid xl:grid-rows-[repeat(5,min-content)_auto]">
         {categories && Array.isArray(categories) && (
           <div className="order-1 col-span-full flex items-center justify-center md:col-span-4 md:justify-start">
             <Link href="/">
@@ -304,18 +315,47 @@ export default function PostLayout(props: PostLayoutProps) {
             />
           </CopyLinkButton>
         </div>
-        <figure className="order-5 col-span-full">
-          <Image
-            images={toImageSet(heroImage?.resizedWebp)}
-            alt={title ?? ''}
-            loadingImage={'/images-next/loading.gif'}
-            defaultImage={heroImage?.resized?.original ?? DEFAULT_OG_IMAGE_URL}
-            priority
-            width="100%"
-            height="auto"
-            loading="eager"
-            fetchPriority="high"
-          />
+        <figure className="order-5 col-span-full mx-2 max-w-full min-w-0 md:mx-0">
+          {showHeroVideo ? (
+            <video
+              key={heroVideoSource}
+              className="block aspect-video w-full max-w-full bg-black"
+              aria-label={`${title ?? ''}：封面影片`}
+              src={heroVideoSource}
+              poster={
+                heroVideo?.heroImage?.resized?.original ||
+                heroImage?.resized?.w1200 ||
+                heroImage?.resized?.original ||
+                undefined
+              }
+              autoPlay
+              muted
+              loop
+              controls={false}
+              disablePictureInPicture
+              playsInline
+              preload="metadata"
+              ref={(video) => {
+                // Media can fail before hydration (水合) attaches error handlers.
+                if (video?.error) setFailedVideoSource(heroVideoSource)
+              }}
+              onError={() => setFailedVideoSource(heroVideoSource)}
+            />
+          ) : (
+            <Image
+              images={toImageSet(heroImage?.resizedWebp)}
+              alt={title ?? ''}
+              loadingImage="/images-next/loading.gif"
+              defaultImage={
+                heroImage?.resized?.original ?? DEFAULT_OG_IMAGE_URL
+              }
+              priority
+              width="100%"
+              height="auto"
+              loading="eager"
+              fetchPriority="high"
+            />
+          )}
           {heroCaption && (
             <Typography
               as="figcaption"
@@ -327,7 +367,7 @@ export default function PostLayout(props: PostLayoutProps) {
           )}
         </figure>
         <section className="order-6 col-span-full flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pb-5 md:order-2 md:col-span-8 md:col-end-0 md:justify-start md:py-0 lg:py-0">
-          <CreditNames label="文" creditPeoples={writers} />
+          <CreditNames label="文" creditPeoples={orderedWriters} />
           <CreditNames label="攝影" creditPeoples={photographers} />
           <CreditNames label="影音" creditPeoples={camera_man} />
           <CreditNames label="設計" creditPeoples={designers} />
@@ -496,6 +536,20 @@ export default function PostLayout(props: PostLayoutProps) {
 }
 
 type CreditPerson = { id: string | null; name: string | null } | null
+
+function getHeroVideoSource(source: string | null | undefined) {
+  const trimmedSource = source?.trim()
+  if (!trimmedSource) return undefined
+
+  try {
+    const url = new URL(trimmedSource, `https://${SITE_URL}`)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? trimmedSource
+      : undefined
+  } catch {
+    return undefined
+  }
+}
 
 function CreditNames({
   label,
