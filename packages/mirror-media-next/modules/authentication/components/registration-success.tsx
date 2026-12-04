@@ -32,7 +32,7 @@ export default function RegistrationSuccess() {
           className="mt-8 leading-normal text-mm-neutral-400"
           variant="body-l"
         >
-          將於 {REDIRECTION_DELAY} 秒後自動跳轉至首頁...
+          將於 {REDIRECTION_DELAY} 秒後自動跳轉至原畫面...
         </Typography>
       </FormWrapper>
     </main>
