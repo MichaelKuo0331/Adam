@@ -164,7 +164,8 @@ export default function MainFormLoginWithPassword({
           忘記密碼？
         </Link>
       </div>
-      <div className="mb-4 flex flex-col gap-3 md:mt-auto">
+      {/* Push the button to the panel bottom so both modes line up. */}
+      <div className="mt-auto mb-4 flex flex-col gap-3">
         <PrimaryButton
           isLoading={isLoading}
           disabled={!allowToSubmit}

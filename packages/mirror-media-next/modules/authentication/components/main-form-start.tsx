@@ -94,7 +94,8 @@ export default function MainFormStart() {
     </div>
   )
 
-  // Hidden panels reserve the taller layout; remounting clears local errors on mode changes.
+  // Both panels stretch to the taller one at every width, so the submit button
+  // and the terms stay in place when switching; remounting clears local errors.
   return (
     <div
       className="grid w-full"
@@ -102,14 +103,14 @@ export default function MainFormStart() {
     >
       <section
         className={cn(
-          'col-start-1 row-start-1 flex min-w-0 justify-center self-start md:self-stretch',
+          'col-start-1 row-start-1 flex min-w-0 justify-center self-stretch',
           isRegistration && 'invisible'
         )}
         aria-label="登入"
         aria-hidden={isRegistration}
         inert={isRegistration}
       >
-        <FormWrapper className="md:flex md:min-h-[664px] md:flex-col 2xl:my-15">
+        <FormWrapper className="flex flex-col md:min-h-[664px] 2xl:my-15">
           {modeSwitch}
           <fieldset
             className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0 disabled:opacity-50"
@@ -139,14 +140,14 @@ export default function MainFormStart() {
       </section>
       <section
         className={cn(
-          'col-start-1 row-start-1 flex min-w-0 justify-center self-start md:self-stretch',
+          'col-start-1 row-start-1 flex min-w-0 justify-center self-stretch',
           !isRegistration && 'invisible'
         )}
         aria-label="註冊"
         aria-hidden={!isRegistration}
         inert={!isRegistration}
       >
-        <FormWrapper className="md:flex md:min-h-[664px] md:flex-col 2xl:my-15">
+        <FormWrapper className="flex flex-col md:min-h-[664px] 2xl:my-15">
           {modeSwitch}
           <MainFormRegistration onSubmittingChange={handleSubmittingChange} />
           <ReminderSection />
