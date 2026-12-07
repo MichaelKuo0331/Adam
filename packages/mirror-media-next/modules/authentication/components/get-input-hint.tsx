@@ -24,7 +24,8 @@ export default function getHint(
     case InputState.Valid:
       return validMessage ? (
         <Hint state={InputState.Valid}>
-          <IconCheckPass className="size-4" />
+          {/* SVGO strips the viewBox, so render the icon at its native 24px. */}
+          <IconCheckPass className="size-6 shrink-0" />
           <span>{validMessage}</span>
         </Hint>
       ) : null
