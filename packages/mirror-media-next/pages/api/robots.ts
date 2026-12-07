@@ -16,7 +16,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       User-agent: facebookexternalhit
         Allow: /
         Disallow: /api/tracking
-        
+
       User-agent: Facebot
         Allow: /
         Disallow: /api/tracking

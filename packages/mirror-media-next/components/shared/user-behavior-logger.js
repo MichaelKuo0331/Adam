@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/router'
 
-import { useMembership } from '../../context/membership'
 import { useReferrer } from '../../context/referrer'
+import { useMembership } from '../../modules/membership/membership-context'
 import { sendUserBehaviorLog } from '../../utils/log/send-log'
 import { generateUserBehaviorLogInfo } from '../../utils/log/user-behavior-log'
 /**

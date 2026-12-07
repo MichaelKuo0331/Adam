@@ -1,4 +1,4 @@
-import { InputState, type InputStateEnum } from '../../constants/form'
+import { InputState, type InputStateEnum } from './authentication-form'
 
 export type NewPasswordCheck = {
   label: string

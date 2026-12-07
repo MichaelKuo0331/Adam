@@ -5,7 +5,10 @@ import type { IncomingHttpHeaders } from 'http'
 import type { ParsedUrlQuery } from 'querystring'
 
 import { SITE_BASE_PATH } from '@/config/index.mjs'
-import { getLoginDestination } from '@/utils/login-destination'
+import {
+  getAuthenticationDestination,
+  mergeAuthenticationQuery,
+} from '@/modules/authentication/authentication-redirect'
 
 import type {
   Dictionary,
@@ -18,7 +21,6 @@ type NormalizedDestination = {
   finalPathAndQuery: string
   finalFullUrl: string | null
 }
-type QueryParamValue = string | string[] | undefined
 
 type RedirectToDestinationWhileAuthed = () => <
   P extends Dictionary = Dictionary,
@@ -28,18 +30,6 @@ type RedirectToDestinationWhileAuthed = () => <
   propGetter?: SSRPropsGetter<P, Q, D>
 ) => GetServerSideProps<P, Q, D>
 
-function createUrlSearchParamsFromQuery(
-  query: Record<string, QueryParamValue>
-): URLSearchParams {
-  const params = new URLSearchParams()
-
-  Object.entries(query).forEach(([key, value]) => {
-    params.set(key, String(value))
-  })
-
-  return params
-}
-
 /**
  * Normalizes the destination from query parameters to be a path on the current domain,
  * merging other original query parameters.
@@ -48,17 +38,20 @@ function normalizeDestination(
   currentQuery: ParsedUrlQuery,
   reqHeaders: IncomingHttpHeaders
 ): NormalizedDestination {
-  const protocol =
-    reqHeaders['x-forwarded-proto']?.toString().split(',')[0].trim() || 'http'
+  const forwardedProtocol = reqHeaders['x-forwarded-proto']
+    ?.toString()
+    .split(',')[0]
+    .trim()
+  const protocol = forwardedProtocol === 'https' ? 'https' : 'http'
   const host = reqHeaders.host
   const target = new URL(
-    getLoginDestination(
+    getAuthenticationDestination(
       currentQuery,
       `${protocol}://${host || 'localhost'}`,
       SITE_BASE_PATH
     )
   )
-  const finalPathAndQuery = `${target.pathname}${target.search}${target.hash}`
+  const finalPathAndQuery = `/${target.pathname.replace(/^\/+/, '')}${target.search}${target.hash}`
   const finalFullUrl = host ? target.href : null
 
   return { finalPathAndQuery, finalFullUrl }
@@ -99,7 +92,8 @@ const redirectToDestinationWhileAuthed: RedirectToDestinationWhileAuthed =
         originalDestString !== finalFullUrl // The original is different from the normalized full URL.
       ) {
         // Preserve all other original query parameters for the intermediate redirect.
-        const intermediateRedirectParams = createUrlSearchParamsFromQuery(query)
+        const intermediateRedirectParams = new URLSearchParams()
+        mergeAuthenticationQuery(intermediateRedirectParams, query)
         intermediateRedirectParams.set('destination', finalFullUrl) // Set the new, normalized destination value.
 
         return {

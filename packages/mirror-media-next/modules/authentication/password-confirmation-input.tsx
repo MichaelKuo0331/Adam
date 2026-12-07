@@ -1,10 +1,10 @@
 import type { ChangeEventHandler } from 'react'
 
-import GenericPasswordInput from '../../components/shared/inputs/generic-password-input'
-
+import GenericPasswordInput from './components/password-input'
 import { getPasswordConfirmationInputState } from './password-policy'
 
 type PasswordConfirmationInputProps = {
+  id?: string
   password: string
   value: string
   onChange: ChangeEventHandler<HTMLInputElement>
@@ -12,6 +12,7 @@ type PasswordConfirmationInputProps = {
 }
 
 export default function PasswordConfirmationInput({
+  id,
   password,
   value,
   onChange,
@@ -19,6 +20,7 @@ export default function PasswordConfirmationInput({
 }: PasswordConfirmationInputProps) {
   return (
     <GenericPasswordInput
+      id={id}
       value={value}
       state={getPasswordConfirmationInputState(password, value)}
       placeholder={placeholder}

@@ -1,6 +1,6 @@
 import { cn } from '@/components/cn'
 import { Link } from '@/components/ui'
-import { useMembership } from '@/context/membership'
+import { useMembership } from '@/modules/membership/membership-context'
 
 type SubscribeInviteBannerProps = {
   className?: string
