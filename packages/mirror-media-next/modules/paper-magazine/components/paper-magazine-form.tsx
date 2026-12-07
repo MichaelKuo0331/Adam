@@ -117,16 +117,25 @@ type FormFieldProps = Omit<
 
 function FormField({
   className,
+  disabled,
   errorMessage,
   id,
   label,
   name,
   onChange,
+  value,
   ...props
 }: FormFieldProps) {
   const [hasError, setHasError] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const generatedId = useId()
   const inputId = id ?? generatedId
+
+  useEffect(() => {
+    if (hasError && (disabled || inputRef.current?.validity.valid)) {
+      setHasError(false)
+    }
+  }, [disabled, hasError, value])
 
   return (
     <div className={cn('mt-6', className)}>
@@ -143,10 +152,13 @@ function FormField({
       )}
       <Input
         {...props}
+        ref={inputRef}
         className="h-12 text-lg"
+        disabled={disabled}
         id={inputId}
         name={name}
-        hasError={hasError}
+        hasError={!disabled && hasError}
+        value={value}
         onBlur={(event) => setHasError(!event.currentTarget.validity.valid)}
         onChange={onChange}
         onInvalid={(event) => {
@@ -154,7 +166,7 @@ function FormField({
           setHasError(true)
         }}
       />
-      {hasError && errorMessage && (
+      {!disabled && hasError && errorMessage && (
         <Typography className="mt-2 text-mm-error-500" variant="body2">
           {errorMessage}
         </Typography>
