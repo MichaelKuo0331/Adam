@@ -1,4 +1,8 @@
-import { IS_PREVIEW_MODE, WEEKLY_API_SERVER_ORIGIN } from '../config/index.mjs'
+import {
+  ENV,
+  IS_PREVIEW_MODE,
+  WEEKLY_API_SERVER_ORIGIN,
+} from '../config/index.mjs'
 
 /**
  * Id of the JSON <script> element that `pages/_document.js` renders with
@@ -55,19 +59,26 @@ function readBrowserRuntimeConfig(): BrowserRuntimeConfig {
   return config
 }
 
+// dev and staging sites route the weekly API paths on their own host, and
+// statically prerendered pages (404, 500) carry no runtime config element, so
+// the browser uses relative paths there without reading the runtime config.
+const BROWSER_RELATIVE_BY_ENV = ENV === 'dev' || ENV === 'staging'
+
 /**
  * Base URL, without a trailing slash, for requests to the weekly API server.
  *
  * - Server: always `https://${WEEKLY_API_SERVER_ORIGIN}`.
- * - Browser: an empty string (relative path on the current host) when the
- *   runtime config enables it outside preview mode; otherwise the same
- *   absolute origin as the server default for this environment.
+ * - Browser, outside preview mode: an empty string (relative path on the
+ *   current host) on dev and staging, or when the runtime config enables it.
+ * - Browser otherwise: the same absolute origin as the server default for this
+ *   environment.
  */
 export function getWeeklyApiServerBaseUrl(): string {
   if (
     typeof window !== 'undefined' &&
     !IS_PREVIEW_MODE &&
-    readBrowserRuntimeConfig().weeklyApiServerRelative === true
+    (BROWSER_RELATIVE_BY_ENV ||
+      readBrowserRuntimeConfig().weeklyApiServerRelative === true)
   ) {
     return ''
   }
