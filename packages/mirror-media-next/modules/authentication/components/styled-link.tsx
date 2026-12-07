@@ -7,7 +7,10 @@ export default function StyledLink({ className, ...props }: StyledLinkProps) {
   return (
     <Link
       variant="plain"
-      className={cn('text-mm-second-500 hover:text-mm-second-700', className)}
+      className={cn(
+        'text-mm-second-500 underline-offset-1 active:underline',
+        className
+      )}
       {...props}
     />
   )

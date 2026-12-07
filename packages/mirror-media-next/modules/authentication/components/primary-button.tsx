@@ -1,7 +1,10 @@
 import type { MouseEventHandler, ReactNode } from 'react'
 
+import { cn } from '@/components/cn'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+
+import { authenticationButtonClassName } from '../authentication-styles'
 
 type PrimaryButtonProps = {
   children: ReactNode // 按鈕顯示內容
@@ -19,7 +22,8 @@ export default function PrimaryButton({
   return (
     <Button
       type="button"
-      className="w-full"
+      size="lg"
+      className={cn('w-full', authenticationButtonClassName)}
       disabled={disabled}
       isLoading={isLoading && !disabled}
       onClick={onClick}

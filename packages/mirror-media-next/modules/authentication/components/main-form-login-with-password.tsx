@@ -158,7 +158,7 @@ export default function MainFormLoginWithPassword({
         {/* Sits in the password hint row, right-aligned beside any error hint. */}
         <Link
           variant="plain"
-          className="-mt-10 flex h-10 items-center self-end text-mm-body2 text-mm-second-500"
+          className="-mt-10 flex h-10 items-center self-end text-mm-body2 leading-normal text-mm-second-500 underline-offset-[3px] active:underline"
           href={{ pathname: '/recover-password', query: { email } }}
         >
           忘記密碼？

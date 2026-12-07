@@ -81,9 +81,10 @@ export default function MainFormStart() {
             disabled={isSwitchDisabled}
             onClick={() => handleModeChange(mode)}
             className={cn(
-              'h-14 flex-1 rounded-none px-4 py-3 text-lg leading-normal font-medium first:rounded-l-lg last:rounded-r-lg disabled:opacity-100',
-              !active &&
-                'bg-white text-mm-base-500 ring-1 ring-mm-base-500 ring-inset hover:bg-mm-neutral-100'
+              'h-14 flex-1 rounded-none px-4 py-3 text-lg leading-normal font-medium first:rounded-l-lg last:rounded-r-lg focus-visible:outline-mm-base-500 active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100',
+              active
+                ? 'cursor-default bg-mm-base-500 hover:bg-mm-base-500'
+                : 'bg-white text-mm-base-500 ring-1 ring-mm-base-500 ring-inset hover:bg-mm-base-500/10'
             )}
           >
             {mode === FormMode.Login ? '登入' : '註冊'}
@@ -127,7 +128,7 @@ export default function MainFormStart() {
               </CenteredHint>
             )}
           </fieldset>
-          <div className="my-4 flex items-center font-mm-sans text-mm-caption-s text-mm-neutral-400 before:h-px before:grow before:bg-mm-neutral-200 after:h-px after:grow after:bg-mm-neutral-200">
+          <div className="my-4 flex items-center font-mm-sans text-[13px] leading-[18px] text-mm-neutral-400 before:h-px before:grow before:bg-mm-neutral-200 after:h-px after:grow after:bg-mm-neutral-200">
             <span className="mx-3">或</span>
           </div>
           <MainFormLoginWithPassword
