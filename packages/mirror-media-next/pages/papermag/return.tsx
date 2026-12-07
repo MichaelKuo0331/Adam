@@ -16,7 +16,6 @@ import {
 } from '@/modules/paper-magazine/components/order-result'
 import {
   COUPON_DISCOUNT,
-  decryptedTradeInfoSchema,
   getMerchandiseAndShippingFeeInfo,
   newebPayReturnSchema,
 } from '@/modules/paper-magazine/paper-magazine-data'
@@ -30,6 +29,12 @@ import {
 import { setPageCache } from '@/utils/cache-setting'
 import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
 import { getLogTraceObject, transformTimeData } from '@/utils/index'
+import {
+  getOrderBindingSecret,
+  isOrderBoundToRequest,
+  parseNewebpayCallback,
+  verifyTradeSha,
+} from '@/utils/newebpay.mjs'
 import { normalizeError } from '@/utils/normalize-error'
 import { processSettledResult } from '@/utils/response-processor'
 
@@ -94,23 +99,6 @@ function parseRequestBody(req: IncomingMessage): Promise<unknown> {
       if (!isSettled) rejectOnce(new Error('Request aborted by client'))
     })
   })
-}
-
-function getMerchantOrderNumber(input: unknown): string {
-  const directResult = decryptedTradeInfoSchema.parse(input)
-  if (directResult.Result?.MerchantOrderNo) {
-    return directResult.Result.MerchantOrderNo
-  }
-
-  const firstKey = Object.keys(directResult)[0]
-  if (!firstKey) {
-    throw new Error('NewebPay response has no merchant order number')
-  }
-  const nestedResult = decryptedTradeInfoSchema.parse(JSON.parse(firstKey))
-  if (!nestedResult.Result?.MerchantOrderNo) {
-    throw new Error('NewebPay response has no merchant order number')
-  }
-  return nestedResult.Result.MerchantOrderNo
 }
 
 type ReturnPageProps = Record<string, unknown> & {
@@ -187,11 +175,21 @@ export const getServerSideProps: GetServerSideProps<ReturnPageProps> = async ({
 
   try {
     // 資料來源：https://github.com/vercel/next.js/discussions/14979
-    const infoData = newebPayReturnSchema.parse(await parseRequestBody(req))
+    const warn = (message: string) =>
+      console.warn(
+        JSON.stringify({ severity: 'WARNING', message, ...globalLogFields })
+      )
+    const parsed = newebPayReturnSchema.safeParse(await parseRequestBody(req))
     if (
-      infoData.Status !== 'SUCCESS' ||
-      typeof infoData.TradeInfo !== 'string'
+      !parsed.success ||
+      !verifyTradeSha(
+        parsed.data.TradeInfo,
+        parsed.data.TradeSha,
+        NEWEBPAY_PAPERMAG_KEY,
+        NEWEBPAY_PAPERMAG_IV
+      )
     ) {
+      warn('papermag return rejected: TradeSha mismatch')
       return { props: failedProps }
     }
 
@@ -202,9 +200,25 @@ export const getServerSideProps: GetServerSideProps<ReturnPageProps> = async ({
       getDecryptedTradeInfo: (tradeInfo: string) => Promise<unknown>
     }
     const decryptedTradeInfo = await newebPay.getDecryptedTradeInfo(
-      infoData.TradeInfo
+      parsed.data.TradeInfo
     )
-    const merchantOrderNumber = getMerchantOrderNumber(decryptedTradeInfo)
+    const callback = parseNewebpayCallback(decryptedTradeInfo)
+    if (!callback) {
+      warn('papermag return rejected: TradeInfo is not a NewebPay result')
+      return { props: failedProps }
+    }
+    if (callback.status !== 'SUCCESS') return { props: failedProps }
+    const merchantOrderNumber = callback.merchantOrderNo
+    const isOrderBound = isOrderBoundToRequest(
+      req.headers.cookie,
+      merchantOrderNumber,
+      getOrderBindingSecret(NEWEBPAY_PAPERMAG_KEY, NEWEBPAY_PAPERMAG_IV)
+    )
+    if (!isOrderBound) {
+      warn(
+        `papermag return: order ${merchantOrderNumber} not bound to this browser, customer info hidden`
+      )
+    }
     const result = await client.query({
       query: fetchAllMemberByOrderNo,
       context: {
@@ -245,12 +259,16 @@ export const getServerSideProps: GetServerSideProps<ReturnPageProps> = async ({
         discount,
         total: order.totalAmount,
       },
-      purchaseName: order.purchaseName ?? '',
-      purchaseEmail: order.purchaseEmail ?? '',
-      purchaseMobile: order.purchaseMobile ?? '',
-      receiveName: order.receiveName ?? '',
-      receiveMobile: order.receiveMobile ?? '',
-      receiveAddress: order.receiveAddress ?? '',
+      ...(isOrderBound
+        ? {
+            purchaseName: order.purchaseName ?? '',
+            purchaseEmail: order.purchaseEmail ?? '',
+            purchaseMobile: order.purchaseMobile ?? '',
+            receiveName: order.receiveName ?? '',
+            receiveMobile: order.receiveMobile ?? '',
+            receiveAddress: order.receiveAddress ?? '',
+          }
+        : {}),
     }
     return {
       props: {

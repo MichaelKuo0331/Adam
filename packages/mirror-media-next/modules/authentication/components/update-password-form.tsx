@@ -7,15 +7,18 @@ import {
 } from 'firebase/auth'
 
 import { Label } from '@/components/ui/label'
+import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { generateErrorReportInfo } from '@/utils/log/error-log'
 import { sendErrorLog } from '@/utils/log/send-log'
 import { normalizeError } from '@/utils/normalize-error'
 
 import { InputState } from '../authentication-form'
+import PasswordConfirmationInput from '../password-confirmation-input'
 import {
   getNewPasswordHint,
   getNewPasswordInputState,
+  getPasswordConfirmationInputState,
   isValidLoginPassword,
   isValidNewPassword,
 } from '../password-policy'
@@ -26,6 +29,7 @@ import PrimaryButton from './primary-button'
 type OldPasswordState = typeof InputState.Start | typeof InputState.Invalid
 
 export default function MainForm() {
+  const getReferrer = useReferrer()
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const isSubmitting = useRef(false)
@@ -36,16 +40,11 @@ export default function MainForm() {
   const [newPassword, setNewPassword] = useState('')
   const newPasswordState = getNewPasswordInputState(newPassword)
   const [newPasswordCheck, setNewPasswordCheck] = useState('')
-  const newPasswordCheckState =
-    newPasswordCheck === ''
-      ? InputState.Start
-      : newPassword === newPasswordCheck
-        ? InputState.Valid
-        : InputState.Invalid
   const allowToSubmit =
     isValidLoginPassword(oldPassword) &&
     isValidNewPassword(newPassword) &&
-    newPassword === newPasswordCheck
+    getPasswordConfirmationInputState(newPassword, newPasswordCheck) ===
+      InputState.Valid
 
   const handleOnClickButton = async () => {
     if (!allowToSubmit || isSubmitting.current) return
@@ -64,6 +63,7 @@ export default function MainForm() {
         )
       } catch (error) {
         const errorReport = generateErrorReportInfo(normalizeError(error), {
+          referrer: getReferrer(),
           userEmail: email,
         })
         sendErrorLog(errorReport)
@@ -75,6 +75,7 @@ export default function MainForm() {
         await updatePassword(userCredential.user, newPassword)
       } catch (error) {
         const errorReport = generateErrorReportInfo(normalizeError(error), {
+          referrer: getReferrer(),
           userEmail: email,
         })
         sendErrorLog(errorReport)
@@ -142,14 +143,12 @@ export default function MainForm() {
         >
           請再次輸入新密碼
         </Label>
-        <GenericPasswordInput
+        <PasswordConfirmationInput
+          password={newPassword}
           id="new-password-check"
           placeholder="再次輸入新密碼"
-          invalidMessage="兩次密碼須相符"
-          validMessage="兩次密碼相符"
           onChange={(event) => setNewPasswordCheck(event.target.value)}
           value={newPasswordCheck}
-          state={newPasswordCheckState}
         />
       </div>
       <PrimaryButton

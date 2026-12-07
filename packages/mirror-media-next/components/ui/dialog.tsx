@@ -39,6 +39,8 @@ function DialogOverlay({
 
 type DialogContentProps = DialogPrimitive.Popup.Props & {
   closeLabel?: string
+  overlayClassName?: string
+  portalContainer?: DialogPrimitive.Portal.Props['container']
   showCloseButton?: boolean
 }
 
@@ -46,12 +48,14 @@ function DialogContent({
   children,
   className,
   closeLabel = '關閉對話框',
+  overlayClassName,
+  portalContainer,
   showCloseButton = true,
   ...props
 }: DialogContentProps) {
   return (
-    <DialogPortal>
-      <DialogOverlay />
+    <DialogPortal container={portalContainer}>
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Popup
         className={cn(
           'fixed top-1/2 left-1/2 z-(--mm-z-shell-overlay-content) grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-mm-xl overflow-y-auto rounded-mm-l border border-mm-neutral-300 bg-white p-mm-xl font-mm-sans text-mm-body2 text-mm-all-black shadow-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mm-all-black focus-visible:outline-solid sm:max-w-120',

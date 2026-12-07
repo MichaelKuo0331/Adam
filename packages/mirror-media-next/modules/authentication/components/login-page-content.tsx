@@ -3,6 +3,7 @@ import { FirebaseError } from 'firebase/app'
 import { getAdditionalUserInfo, getRedirectResult } from 'firebase/auth'
 
 import { FirebaseAuthError } from '@/constants/firebase'
+import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
 import { useMembership } from '@/modules/membership/membership-context'
@@ -26,6 +27,7 @@ type LoginPageContentProps = {
 }
 
 export default function LoginPageContent({ isWebview }: LoginPageContentProps) {
+  const getReferrer = useReferrer()
   const dispatch = useAppDispatch()
   const { accessToken, isLogInProcessFinished, userEmail } = useMembership()
   const loginFormState = useAppSelector(loginState)
@@ -62,7 +64,10 @@ export default function LoginPageContent({ isWebview }: LoginPageContentProps) {
             )
           )
         } else {
-          void errorHandler(normalizeError(error), { userEmail })
+          void errorHandler(normalizeError(error), {
+            userEmail,
+            referrer: getReferrer(),
+          })
           dispatch(loginActions.changeState(FormState.LoginFail))
         }
       } finally {
@@ -76,6 +81,7 @@ export default function LoginPageContent({ isWebview }: LoginPageContentProps) {
     accessToken,
     redirect,
     dispatch,
+    getReferrer,
     userEmail,
     isWebview,
   ])

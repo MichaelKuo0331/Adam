@@ -25,8 +25,6 @@ export default function MagazineFeaturedWeeklies({
           <Link
             className="group block hover:no-underline"
             href={getMagazineHrefFromSlug(magazine.slug) ?? '/magazine'}
-            rel="noopener"
-            target="_blank"
             variant="plain"
           >
             <article className="flex w-full flex-col items-center justify-center rounded-mm-xs border border-mm-neutral-400 p-6 md:mx-auto md:w-136 md:flex-row md:items-start">

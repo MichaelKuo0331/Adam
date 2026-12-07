@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Link } from '@/components/ui/link'
+import { useReferrer } from '@/context/referrer'
 import { useAppDispatch } from '@/hooks/useRedux'
 import { loginActions } from '@/modules/authentication/authentication-state'
 import { logout, useMembership } from '@/modules/membership/membership-context'
@@ -23,6 +24,7 @@ function MemberMenu() {
   const { isLoggedIn } = useMembership()
   const dispatch = useAppDispatch()
   const router = useRouter()
+  const getReferrer = useReferrer()
 
   if (!isLoggedIn) {
     return (
@@ -38,7 +40,7 @@ function MemberMenu() {
 
   function handleLogout() {
     dispatch(loginActions.resetLoginState())
-    logout()
+    logout(getReferrer())
   }
 
   return (

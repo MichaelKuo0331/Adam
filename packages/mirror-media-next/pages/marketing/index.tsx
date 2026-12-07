@@ -52,10 +52,10 @@ export default function Marketing({
               buttonVariants({ size: 'lg' }),
               'w-full rounded-mm-l no-underline shadow-md hover:no-underline'
             )}
-            href="/premiumsection/member"
+            href="/"
             variant="plain"
           >
-            回會員專區
+            回首頁
           </Link>
         </Card>
       </main>

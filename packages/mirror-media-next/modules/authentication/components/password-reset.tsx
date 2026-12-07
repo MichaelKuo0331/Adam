@@ -4,6 +4,7 @@ import { confirmPasswordReset, verifyPasswordResetCode } from 'firebase/auth'
 
 import FormWrapper from '@/components/common/form-wrapper'
 import { Typography } from '@/components/ui/typography'
+import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { getSearchParamFromApiKeyUrl } from '@/utils'
 import { generateErrorReportInfo } from '@/utils/log/error-log'
@@ -26,6 +27,7 @@ export default function BodyPasswordReset() {
   const [isInitialized, setIsInitialized] = useState(false)
   const isSubmitting = useRef(false)
   const router = useRouter()
+  const getReferrer = useReferrer()
   const actionCode = getSearchParamFromApiKeyUrl(router.query, 'oobCode')
   const email = useRef('')
   const validity = getNewPasswordInputState(password)
@@ -48,6 +50,7 @@ export default function BodyPasswordReset() {
       } catch (error) {
         const errorReport = generateErrorReportInfo(normalizeError(error), {
           userEmail: email.current,
+          referrer: getReferrer(),
         })
         sendErrorLog(errorReport)
         await router.replace({
@@ -77,6 +80,7 @@ export default function BodyPasswordReset() {
       } catch (error) {
         const errorReport = generateErrorReportInfo(normalizeError(error), {
           userEmail: email.current,
+          referrer: getReferrer(),
         })
         sendErrorLog(errorReport)
 
@@ -88,7 +92,7 @@ export default function BodyPasswordReset() {
     }
 
     void checkUrlInfo()
-  }, [actionCode, isInitialized, router])
+  }, [getReferrer, actionCode, isInitialized, router])
 
   return (
     <main className="flex flex-col items-center">

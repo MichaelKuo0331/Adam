@@ -65,12 +65,12 @@ type OrderData = {
   orderId: string
   date: string
   discountCode?: string | null
-  purchaseName: string
-  purchaseEmail: string
-  purchaseMobile: string
-  receiveName: string
-  receiveMobile: string
-  receiveAddress: string
+  purchaseName?: string
+  purchaseEmail?: string
+  purchaseMobile?: string
+  receiveName?: string
+  receiveMobile?: string
+  receiveAddress?: string
   orderInfoPurchasedList: PurchasedItem
 }
 

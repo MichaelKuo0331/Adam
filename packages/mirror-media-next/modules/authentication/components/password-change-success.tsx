@@ -4,22 +4,24 @@ import { useRouter } from 'next/router'
 import FormWrapper from '@/components/common/form-wrapper'
 import { Typography } from '@/components/ui/typography'
 import { SECOND } from '@/constants/time-unit'
+import { useReferrer } from '@/context/referrer'
 import { logout } from '@/modules/membership/membership-context'
 
 const REDIRECTION_DELAY = 5
 
 export default function PasswordChangeSuccess() {
+  const getReferrer = useReferrer()
   const router = useRouter()
 
   useEffect(() => {
-    logout()
+    logout(getReferrer())
 
     const task = setTimeout(() => {
       void router.push({ pathname: '/login' })
     }, SECOND * REDIRECTION_DELAY)
 
     return () => clearTimeout(task)
-  }, [router])
+  }, [getReferrer, router])
 
   return (
     <FormWrapper>

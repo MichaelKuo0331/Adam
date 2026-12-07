@@ -2,6 +2,7 @@ import type { Dispatch, ReactElement, ReactNode } from 'react'
 import { createContext, useContext, useEffect, useReducer } from 'react'
 import type { User } from 'firebase/auth'
 
+import { useReferrer } from '@/context/referrer'
 import { generateErrorReportInfo } from '@/utils/log/error-log'
 import { sendErrorLog } from '@/utils/log/send-log'
 import { normalizeError } from '@/utils/normalize-error'
@@ -104,6 +105,7 @@ const MembershipProvider = ({
     membershipReducer,
     initialMembership
   )
+  const getReferrer = useReferrer()
 
   useEffect(() => {
     let isMounted = true
@@ -121,6 +123,7 @@ const MembershipProvider = ({
         return idToken
       } catch (err) {
         const errorLog = generateErrorReportInfo(normalizeError(err), {
+          referrer: getReferrer(),
           userEmail: user.email,
           firebaseId: user.uid,
         })
@@ -135,6 +138,7 @@ const MembershipProvider = ({
         return getMemberTypeFromAccessToken(accessToken)
       } catch (e) {
         const errorLog = generateErrorReportInfo(normalizeError(e), {
+          referrer: getReferrer(),
           userEmail: user.email,
           firebaseId: user.uid,
         })
@@ -200,6 +204,7 @@ const MembershipProvider = ({
               const errorLog = generateErrorReportInfo(normalizeError(error), {
                 userEmail: user.email,
                 firebaseId: user.uid,
+                referrer: getReferrer(),
               })
               sendErrorLog(errorLog)
               break
@@ -233,7 +238,7 @@ const MembershipProvider = ({
       isMounted = false
       unsubscribeAuthStateChanged()
     }
-  }, [])
+  }, [getReferrer])
   return (
     <MembershipContext.Provider value={membership}>
       <MembershipDispatchContext.Provider value={dispatch}>
@@ -256,7 +261,7 @@ const useMembershipDispatch = (): Dispatch<MembershipReducerAction> | null => {
   return useContext(MembershipDispatchContext)
 }
 
-const handleFirebaseSignOut = async (): Promise<void> => {
+const handleFirebaseSignOut = async (referrer?: string): Promise<void> => {
   const [{ auth }, { signOut }] = await Promise.all([
     import('@/firebase'),
     import('firebase/auth'),
@@ -269,6 +274,7 @@ const handleFirebaseSignOut = async (): Promise<void> => {
     const errorLog = generateErrorReportInfo(normalizeError(error), {
       userEmail: currentUser?.email,
       firebaseId: currentUser?.uid,
+      referrer,
     })
     sendErrorLog(errorLog)
   }

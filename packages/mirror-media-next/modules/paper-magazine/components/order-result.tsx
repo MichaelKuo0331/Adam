@@ -112,26 +112,30 @@ function SucceededOrderResult({ orderData }: { orderData: OrderData }) {
           </div>
         </div>
 
-        <Typography
-          as="h2"
-          className="mb-2 font-medium text-mm-neutral-600"
-          variant="h3"
-        >
-          顧客資訊
-        </Typography>
-        <Typography className="mt-4 font-medium" variant="body-l">
-          訂購人
-        </Typography>
-        <OrderInfoRow label="姓名" value={purchaseName} />
-        <OrderInfoRow label="電子信箱" value={purchaseEmail} />
-        <OrderInfoRow label="聯絡電話" value={purchaseMobile} />
-        <Typography className="mt-6 font-medium" variant="body-l">
-          收件人
-        </Typography>
-        <OrderInfoRow label="姓名" value={receiveName} />
-        <OrderInfoRow label="聯絡電話" value={receiveMobile} />
-        <OrderInfoRow label="通訊地址" value={receiveAddress} />
-        <OrderInfoRow label="派送備註" value="無" />
+        {purchaseName !== undefined && (
+          <>
+            <Typography
+              as="h2"
+              className="mb-2 font-medium text-mm-neutral-600"
+              variant="h3"
+            >
+              顧客資訊
+            </Typography>
+            <Typography className="mt-4 font-medium" variant="body-l">
+              訂購人
+            </Typography>
+            <OrderInfoRow label="姓名" value={purchaseName} />
+            <OrderInfoRow label="電子信箱" value={purchaseEmail ?? ''} />
+            <OrderInfoRow label="聯絡電話" value={purchaseMobile ?? ''} />
+            <Typography className="mt-6 font-medium" variant="body-l">
+              收件人
+            </Typography>
+            <OrderInfoRow label="姓名" value={receiveName ?? ''} />
+            <OrderInfoRow label="聯絡電話" value={receiveMobile ?? ''} />
+            <OrderInfoRow label="通訊地址" value={receiveAddress ?? ''} />
+            <OrderInfoRow label="派送備註" value="無" />
+          </>
+        )}
       </div>
       <PaperMagazineNotice />
     </>

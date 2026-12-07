@@ -12,6 +12,7 @@ import { applyActionCode } from 'firebase/auth'
 import FormWrapper from '@/components/common/form-wrapper'
 import { Typography } from '@/components/ui/typography'
 import { FirebaseAuthError } from '@/constants/firebase'
+import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { useMembership } from '@/modules/membership/membership-context'
 import { getSearchParamFromApiKeyUrl } from '@/utils'
@@ -41,6 +42,7 @@ const VALID_STATES: VerificationState[] = [
 ]
 
 export default function BodyEmailVerification() {
+  const getReferrer = useReferrer()
   const isProcessing = useRef(false)
   const { isLoggedIn, userEmail, firebaseId, memberInfo } = useMembership()
   const [errorType, setErrorType] = useState('')
@@ -67,6 +69,7 @@ export default function BodyEmailVerification() {
         if (error instanceof FirebaseError) setErrorType(error.code)
 
         const errorReport = generateErrorReportInfo(normalizeError(error), {
+          referrer: getReferrer(),
           userEmail,
           firebaseId,
           memberType: memberInfo?.memberType,
@@ -74,7 +77,7 @@ export default function BodyEmailVerification() {
 
         sendErrorLog(errorReport)
       })
-  }, [actionCode, userEmail, firebaseId, memberInfo])
+  }, [getReferrer, actionCode, userEmail, firebaseId, memberInfo])
 
   const getFailedContent = () => {
     const secondaryBlock = (

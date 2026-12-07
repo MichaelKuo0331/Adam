@@ -7,6 +7,7 @@ import { Typography } from '@/components/ui/typography'
 import { ACTION_CODE_SETTING } from '@/config/index.mjs'
 import { FirebaseAuthError } from '@/constants/firebase'
 import { SECOND } from '@/constants/time-unit'
+import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { isValidEmail } from '@/utils'
 import { generateErrorReportInfo } from '@/utils/log/error-log'
@@ -40,6 +41,7 @@ const getValidity = (email: string): InputStateEnum => {
 export default function RecoverPasswordForm({
   initialEmail,
 }: RecoverPasswordFormProps) {
+  const getReferrer = useReferrer()
   const [email, setEmail] = useState(initialEmail)
   const [inputState, setInputState] = useState<InputStateEnum>(
     getValidity(email)
@@ -77,6 +79,7 @@ export default function RecoverPasswordForm({
       ) {
         setHintState(HINT_STATE.ERROR)
         const info = generateErrorReportInfo(normalizeError(error), {
+          referrer: getReferrer(),
           userEmail: email,
         })
         sendErrorLog(info)

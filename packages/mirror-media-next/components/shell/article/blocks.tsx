@@ -4,7 +4,7 @@ import type { RawDraftContentState } from 'draft-js'
 
 import { cn } from '@/components/cn'
 import { Link, Typography } from '@/components/ui'
-import { isInternalUrl } from '@/utils'
+import { isInternalUrl, isSiteUrl } from '@/utils'
 
 import { EmbeddedCode } from './blocks-components/embedded-code'
 import { LilithAtomicBlock } from './blocks-components/lilith-atomic-block'
@@ -134,8 +134,8 @@ export function renderTextWithLinks(
         key={`link-${start}`}
         href={href}
         data-story-list={isInternalLink ? 'referral_bottom' : undefined}
-        target="_blank"
-        rel={isInternalLink ? 'noopener' : 'noreferrer noopener'}
+        target={isSiteUrl(url) ? undefined : '_blank'}
+        rel={isInternalLink ? undefined : 'noreferrer noopener'}
         className={cn('font-mm-body text-mm-body-l', linkClassName)}
       >
         {content}
@@ -312,7 +312,7 @@ export function Blocks({
                               .join(',')
                           : undefined
                       }
-                      sizes="(min-width: 768px) 50vw, 100vw"
+                      sizes="(min-width: 1280px) 720px, (min-width: 1024px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 48px), calc(100vw - 16px)"
                       src={
                         entity.data.resized?.w2400 ??
                         entity.data.resized?.original

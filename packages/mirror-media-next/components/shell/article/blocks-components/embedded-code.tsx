@@ -43,7 +43,12 @@ export function EmbeddedCode({
     <div className={cn('relative my-8', className)}>
       <div
         ref={embedded}
-        className="relative [&_iframe]:mx-auto [&_iframe]:max-w-full [&_img.img-responsive]:mx-auto [&_img.img-responsive]:block [&_img.img-responsive]:h-auto [&_img.img-responsive]:max-w-full"
+        className={cn(
+          'relative [&_iframe]:mx-auto [&_iframe]:max-w-full [&_img.img-responsive]:mx-auto [&_img.img-responsive]:block [&_img.img-responsive]:h-auto [&_img.img-responsive]:max-w-full',
+          // Keep legacy READr 360° embeds within the article column.
+          // Use !important because the embed's unlayered CSS overrides normal utilities.
+          '[&_[class*="PannellumWrapper-"]]:left-0! [&_[class*="PannellumWrapper-"]]:max-w-full!'
+        )}
       />
       {caption && (
         <Typography

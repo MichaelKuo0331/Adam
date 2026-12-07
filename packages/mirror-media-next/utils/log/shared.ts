@@ -29,6 +29,7 @@ type PageType =
 type TraceObject = Record<string, unknown>
 
 type LogContextPayload = {
+  referrer?: string
   memberType?: string // Type of member.
   userEmail?: string | null // Member email; Firebase may return null.
   firebaseId?: string // Member Firebase ID.
@@ -113,9 +114,7 @@ function getFormattedPageType(
     case pathname.startsWith('/topic/'):
       return 'topic'
 
-    case pathname.startsWith('/section/') ||
-      pathname.startsWith('/premiumsection/') ||
-      pathname.startsWith('/externals/'):
+    case pathname.startsWith('/section/') || pathname.startsWith('/externals/'):
       return 'section'
 
     case pathname.startsWith('/category/'):

@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/select'
 import { Typography } from '@/components/ui/typography'
 import { NEWEBPAY_PAPERMAG_API_URL } from '@/config/index.mjs'
+import { useReferrer } from '@/context/referrer'
 import { getNumberWithCommas } from '@/utils'
 import { generateErrorReportInfo } from '@/utils/log/error-log'
 import { sendErrorLog } from '@/utils/log/send-log'
@@ -691,6 +692,7 @@ function NewebPayForm({
 }
 
 export default function PaperMagazineForm({ plan }: { plan: PlanId }) {
+  const getReferrer = useReferrer()
   const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
   const [isProcessing, setIsProcessing] = useState(false)
@@ -848,7 +850,11 @@ export default function PaperMagazineForm({ plan }: { plan: PlanId }) {
     } catch (error) {
       setIsProcessing(false)
       setSubmitError('結帳資料送出失敗，請稍後再試。')
-      sendErrorLog(generateErrorReportInfo(normalizeError(error)))
+      sendErrorLog(
+        generateErrorReportInfo(normalizeError(error), {
+          referrer: getReferrer(),
+        })
+      )
     }
   }
 

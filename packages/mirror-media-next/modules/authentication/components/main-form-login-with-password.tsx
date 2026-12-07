@@ -4,6 +4,7 @@ import { signInWithEmailAndPassword, type UserCredential } from 'firebase/auth'
 
 import { Link } from '@/components/ui/link'
 import { FirebaseAuthError } from '@/constants/firebase'
+import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
 import { getAccessToken } from '@/modules/membership/membership-token'
@@ -46,6 +47,7 @@ export default function MainFormLoginWithPassword({
   onSubmittingChange,
 }: MainFormLoginWithPasswordProps) {
   const dispatch = useAppDispatch()
+  const getReferrer = useReferrer()
   const email = useAppSelector(loginEmail)
   const password = useAppSelector(loginPassword)
   const isFederatedRedirectResultLoading = useAppSelector(
@@ -95,7 +97,12 @@ export default function MainFormLoginWithPassword({
         ) {
           setPasswordErrorCode(error.code)
           try {
-            sendErrorLog(generateErrorReportInfo(error, { userEmail: email }))
+            sendErrorLog(
+              generateErrorReportInfo(error, {
+                userEmail: email,
+                referrer: getReferrer(),
+              })
+            )
           } catch (loggingError) {
             console.error(
               'Unable to report Firebase sign-in rate limit.',
@@ -122,7 +129,10 @@ export default function MainFormLoginWithPassword({
       await loginPageOnAuthStateChangeAction(user, false, accessToken)
       redirect()
     } catch (error) {
-      void errorHandler(normalizeError(error), { userEmail: email })
+      void errorHandler(normalizeError(error), {
+        userEmail: email,
+        referrer: getReferrer(),
+      })
       dispatch(loginActions.changeState(FormState.LoginFail))
     } finally {
       isSubmitting.current = false
@@ -154,7 +164,7 @@ export default function MainFormLoginWithPassword({
           忘記密碼？
         </Link>
       </div>
-      <div className="mb-4 flex flex-col gap-3">
+      <div className="mb-4 flex flex-col gap-3 md:mt-auto">
         <PrimaryButton
           isLoading={isLoading}
           disabled={!allowToSubmit}

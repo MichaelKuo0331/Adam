@@ -29,7 +29,7 @@ export default function MagazineViewer({
 
   return (
     <iframe
-      className="block h-dvh w-full border-0"
+      className="block h-[calc(100dvh-48px)] w-full border-0"
       src={iframeSrc}
       title={`動態雜誌 ${issue.split('-')[0]}`}
     />

@@ -1,6 +1,9 @@
-const GCP_PROJECT_ID = 'mirrormedia-1470651750304'
-
 // The following variables are from environment variables
+
+// GCP project that receives Cloud Logging entries (API routes) and the trace
+// path in server-side logs. Server-side only; the browser bundle keeps the
+// default because the name has no NEXT_PUBLIC_ prefix.
+const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || 'mirrormedia-1470651750304'
 
 const ENV = process.env.NEXT_PUBLIC_ENV || 'local'
 const IS_PREVIEW_MODE = process.env.NEXT_PUBLIC_IS_PREVIEW_MODE === 'true'
@@ -12,10 +15,13 @@ const GOOGLE_SHEETS_PRIVATE_KEY = (
   process.env.GOOGLE_SHEETS_PRIVATE_KEY ?? ''
 ).replace(/\\n/g, '\n')
 const GOOGLE_SHEETS_CLIENT_EMAIL = process.env.GOOGLE_SHEETS_CLIENT_EMAIL
-const GOOGLE_SHEETS_CLIENT_ID = process.env.GOOGLE_SHEETS_CLIENT_ID
-const GOOGLE_SHEET_SLOT_ID = process.env.GOOGLE_SHEET_SLOT_ID
-const WEEKLY_START_TS = process.env.WEEKLY_START_TS ?? ''
-const WEEKLY_END_TS = process.env.WEEKLY_END_TS ?? ''
+// Runtime overrides for backend hosts (hostname only, no scheme), read when the
+// server starts. They only take effect in server code (SSR, API routes): the
+// browser bundle never receives env vars without the NEXT_PUBLIC_ prefix, so
+// client-side code keeps the per-environment default set below.
+const WEEKLY_API_SERVER_ORIGIN_SERVER =
+  process.env.WEEKLY_API_SERVER_ORIGIN_SERVER
+const PREVIEW_SERVER_ORIGIN_SERVER = process.env.PREVIEW_SERVER_ORIGIN_SERVER
 const MISO_API_BASE_URL = 'https://api.askmiso.com'
 const MISO_ENDPOINTS = {
   relatedStories: `${MISO_API_BASE_URL}/v1/recommendation/product_to_products`,
@@ -39,7 +45,6 @@ let ACCESS_SUBSCRIBE_FEATURE_TOGGLE = 'off'
 let DRAFT_RENDERER_FEATURE_TOGGLE = 'off'
 let LOGIN_PAGE_FEATURE_TOGGLE = 'off'
 let TEST_GPT_AD_FEATURE_TOGGLE = 'off'
-let URL_STATIC_PREMIUM_SECTIONS = ''
 let URL_STATIC_TOPICS = ''
 let URL_STATIC_POST_FLASH_NEWS = ''
 let URL_STATIC_POST_EXTERNAL = ''
@@ -93,12 +98,14 @@ switch (ENV) {
     API_TIMEOUT = 1500
     API_TIMEOUT_GRAPHQL = 8000
     WEEKLY_API_SERVER_ORIGIN =
+      WEEKLY_API_SERVER_ORIGIN_SERVER ||
       'adam-weekly-api-server-prod-ufaummkd5q-de.a.run.app'
-    PREVIEW_SERVER_ORIGIN = 'mirror-cms-preview-prod-ufaummkd5q-de.a.run.app'
+    PREVIEW_SERVER_ORIGIN =
+      PREVIEW_SERVER_ORIGIN_SERVER ||
+      'mirror-cms-preview-prod-ufaummkd5q-de.a.run.app'
     STATIC_FILE_DOMAIN = 'v3-statics.mirrormedia.mg'
     // WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://${WEEKLY_API_SERVER_ORIGIN}/youtube`
     WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://api.mirrormedia.mg/youtube`
-    URL_STATIC_PREMIUM_SECTIONS = `https://${STATIC_FILE_DOMAIN}/files/json/header_member.json`
     URL_STATIC_TOPICS = `https://${STATIC_FILE_DOMAIN}/files/json/header_topics.json`
     URL_STATIC_POST_FLASH_NEWS = `https://${STATIC_FILE_DOMAIN}/files/json/header_posts.json`
     URL_STATIC_POST_EXTERNAL = `https://${STATIC_FILE_DOMAIN}/files/json/post_external`
@@ -164,14 +171,16 @@ switch (ENV) {
     API_TIMEOUT_GRAPHQL = 8000
 
     WEEKLY_API_SERVER_ORIGIN =
+      WEEKLY_API_SERVER_ORIGIN_SERVER ||
       'adam-weekly-api-server-staging-ufaummkd5q-de.a.run.app'
 
-    PREVIEW_SERVER_ORIGIN = 'mirror-cms-preview-staging-ufaummkd5q-de.a.run.app'
+    PREVIEW_SERVER_ORIGIN =
+      PREVIEW_SERVER_ORIGIN_SERVER ||
+      'mirror-cms-preview-staging-ufaummkd5q-de.a.run.app'
     // WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://${WEEKLY_API_SERVER_ORIGIN}/youtube`
     WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://api.mirrormedia.mg/youtube`
     STATIC_FILE_DOMAIN = 'v3-statics-staging.mirrormedia.mg'
 
-    URL_STATIC_PREMIUM_SECTIONS = `https://${STATIC_FILE_DOMAIN}/files/json/header_member.json`
     URL_STATIC_TOPICS = `https://${STATIC_FILE_DOMAIN}/files/json/header_topics.json`
     URL_STATIC_POST_FLASH_NEWS = `https://${STATIC_FILE_DOMAIN}/files/json/header_posts.json`
     URL_STATIC_POST_EXTERNAL = `https://${STATIC_FILE_DOMAIN}/files/json/post_external`
@@ -236,12 +245,14 @@ switch (ENV) {
     API_TIMEOUT_GRAPHQL = 5000
 
     WEEKLY_API_SERVER_ORIGIN =
+      WEEKLY_API_SERVER_ORIGIN_SERVER ||
       'adam-weekly-api-server-dev-ufaummkd5q-de.a.run.app'
-    PREVIEW_SERVER_ORIGIN = 'mirror-cms-preview-dev-ufaummkd5q-de.a.run.app'
+    PREVIEW_SERVER_ORIGIN =
+      PREVIEW_SERVER_ORIGIN_SERVER ||
+      'mirror-cms-preview-dev-ufaummkd5q-de.a.run.app'
     // WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://${WEEKLY_API_SERVER_ORIGIN}/youtube`
     WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://api.mirrormedia.mg/youtube`
     STATIC_FILE_DOMAIN = 'v3-statics-dev.mirrormedia.mg'
-    URL_STATIC_PREMIUM_SECTIONS = `https://${STATIC_FILE_DOMAIN}/files/json/header_member.json`
     URL_STATIC_TOPICS = `https://${STATIC_FILE_DOMAIN}/files/json/header_topics.json`
     URL_STATIC_POST_FLASH_NEWS = `https://${STATIC_FILE_DOMAIN}/files/json/header_posts.json`
     URL_STATIC_POST_EXTERNAL = `https://${STATIC_FILE_DOMAIN}/files/json/post_external`
@@ -253,7 +264,6 @@ switch (ENV) {
     URL_STATIC_PODCAST_LIST = `https://${STATIC_FILE_DOMAIN}/json/podcast_list.json`
     URL_STATIC_PROMOTE_VIDEOS = `https://${STATIC_FILE_DOMAIN}/files/json/promoting-video.json`
     URL_STATIC_PROMOTE_TOPICS = `https://${STATIC_FILE_DOMAIN}/json/promote-topics.json`
-    URL_STATIC_COLUMN_SECTION_POSTS = `https://storage.googleapis.com/v3-statics-dev.mirrormedia.mg/json/latest/latest_content_section_column_1.json`
     URL_STATIC_DAILY_COLUMN_HEADLINES = `https://${STATIC_FILE_DOMAIN}/files/json/daily-column.json`
     URL_STATIC_NEWS_CATEGORY_INFO = `https://${STATIC_FILE_DOMAIN}/json/latest/category_news.json`
     URL_STATIC_NEWS_CATEGORY_POSTS = `https://${STATIC_FILE_DOMAIN}/json/latest/latest_content_category_news_public`
@@ -265,6 +275,9 @@ switch (ENV) {
     GCS_FUSE_MOUNT_DIR = process.env.GCS_FUSE_MOUNT_DIR || '/statics'
     GCS_FUSE_STATIC_BUCKET =
       process.env.GCS_FUSE_STATIC_BUCKET || 'v3-statics-dev.mirrormedia.mg'
+    // Same bucket as the FUSE mount, so a renamed bucket keeps the mount
+    // mapping in fetch-static-json and the HTTP fallback on that bucket.
+    URL_STATIC_COLUMN_SECTION_POSTS = `https://storage.googleapis.com/${GCS_FUSE_STATIC_BUCKET}/json/latest/latest_content_section_column_1.json`
 
     NEWEBPAY_PAPERMAG_API_URL = 'https://ccore.newebpay.com/MPG/mpg_gateway'
 
@@ -304,8 +317,9 @@ switch (ENV) {
     SITE_URL = 'localhost'
     API_TIMEOUT = 5000
     API_TIMEOUT_GRAPHQL = 5000
-    PREVIEW_SERVER_ORIGIN = ''
+    PREVIEW_SERVER_ORIGIN = PREVIEW_SERVER_ORIGIN_SERVER || ''
     WEEKLY_API_SERVER_ORIGIN =
+      WEEKLY_API_SERVER_ORIGIN_SERVER ||
       'adam-weekly-api-server-dev-ufaummkd5q-de.a.run.app'
     // WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `https://${WEEKLY_API_SERVER_ORIGIN}/youtube`
     WEEKLY_API_SERVER_YOUTUBE_ENDPOINT = `http://api-dev.mirrormedia.mg:8080/youtube`
@@ -317,7 +331,6 @@ switch (ENV) {
     LOGIN_PAGE_FEATURE_TOGGLE = 'on'
     TEST_GPT_AD_FEATURE_TOGGLE = 'on'
     ENABLE_NON_PREMIUM_OPEN_ARTICLE_MODE = true
-    URL_STATIC_PREMIUM_SECTIONS = `http://localhost:8080/json/header_member.json`
     URL_STATIC_TOPICS = `http://localhost:8080/json/header_topics.json`
     URL_STATIC_POST_FLASH_NEWS = `http://localhost:8080/json/header_posts.json`
     URL_STATIC_POST_EXTERNAL = `http://localhost:8080/json/post_external`
@@ -329,7 +342,6 @@ switch (ENV) {
     URL_STATIC_PODCAST_LIST = `https://${STATIC_FILE_DOMAIN}/json/podcast_list.json`
     URL_STATIC_PROMOTE_VIDEOS = `https://${STATIC_FILE_DOMAIN}/files/json/promoting-video.json`
     URL_STATIC_PROMOTE_TOPICS = `https://${STATIC_FILE_DOMAIN}/json/promote-topics.json`
-    URL_STATIC_COLUMN_SECTION_POSTS = `https://storage.googleapis.com/v3-statics-dev.mirrormedia.mg/json/latest/latest_content_section_column_1.json`
     URL_STATIC_DAILY_COLUMN_HEADLINES = `https://${STATIC_FILE_DOMAIN}/files/json/daily-column.json`
     URL_STATIC_NEWS_CATEGORY_INFO = `https://${STATIC_FILE_DOMAIN}/json/latest/category_news.json`
     URL_STATIC_NEWS_CATEGORY_POSTS = `https://${STATIC_FILE_DOMAIN}/json/latest/latest_content_category_news_public`
@@ -341,6 +353,9 @@ switch (ENV) {
     GCS_FUSE_MOUNT_DIR = process.env.GCS_FUSE_MOUNT_DIR || '/statics'
     GCS_FUSE_STATIC_BUCKET =
       process.env.GCS_FUSE_STATIC_BUCKET || 'v3-statics-dev.mirrormedia.mg'
+    // Same bucket as the FUSE mount, so a renamed bucket keeps the mount
+    // mapping in fetch-static-json and the HTTP fallback on that bucket.
+    URL_STATIC_COLUMN_SECTION_POSTS = `https://storage.googleapis.com/${GCS_FUSE_STATIC_BUCKET}/json/latest/latest_content_section_column_1.json`
 
     DONATION_PAGE_URL = 'https://mirrormedia.testing.oen.tw/'
     GA_MEASUREMENT_ID = 'G-36HYH6NF6P'
@@ -385,9 +400,7 @@ export {
   GCP_STACKDRIVER_LOG_NAME,
   GCS_FUSE_MOUNT_DIR,
   GCS_FUSE_STATIC_BUCKET,
-  GOOGLE_SHEET_SLOT_ID,
   GOOGLE_SHEETS_CLIENT_EMAIL,
-  GOOGLE_SHEETS_CLIENT_ID,
   GOOGLE_SHEETS_PRIVATE_KEY,
   GPT_MODE,
   GTM_AUTH,
@@ -418,12 +431,9 @@ export {
   URL_STATIC_POPULAR_NEWS,
   URL_STATIC_POST_EXTERNAL,
   URL_STATIC_POST_FLASH_NEWS,
-  URL_STATIC_PREMIUM_SECTIONS,
   URL_STATIC_PROMOTE_TOPICS,
   URL_STATIC_PROMOTE_VIDEOS,
   URL_STATIC_TOPICS,
   WEEKLY_API_SERVER_ORIGIN,
   WEEKLY_API_SERVER_YOUTUBE_ENDPOINT,
-  WEEKLY_END_TS,
-  WEEKLY_START_TS,
 }

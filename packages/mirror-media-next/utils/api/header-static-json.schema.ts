@@ -30,23 +30,6 @@ const headersDataCategorySchema = z
   })
   .passthrough()
 
-const premiumSectionCategorySchema = z
-  .object({
-    id: z.string(),
-    slug: z.string(),
-    name: z.string(),
-  })
-  .passthrough()
-
-const premiumSectionSchema = z
-  .object({
-    id: z.string(),
-    slug: z.string(),
-    name: z.string(),
-    categories: z.array(premiumSectionCategorySchema),
-  })
-  .passthrough()
-
 const topicSchema = z
   .object({
     id: z.string(),
@@ -65,12 +48,6 @@ const headersDataSchema = z.array(
 export const headersStaticJsonSchema = z
   .object({
     headers: headersDataSchema,
-  })
-  .passthrough()
-
-export const premiumSectionsStaticJsonSchema = z
-  .object({
-    sections: z.array(premiumSectionSchema),
   })
   .passthrough()
 

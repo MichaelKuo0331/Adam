@@ -1,11 +1,13 @@
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import NextImage from 'next/image'
+import Image from '@readr-media/react-image'
 import type { RawDraftContentState } from 'draft-js'
 import { CircleDollarSignIcon } from 'lucide-react'
 
 import { Badge, Link, Typography } from '@/components/ui'
 import { SITE_BASE_PATH, SITE_URL } from '@/config/index.mjs'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
+import { toImageSet } from '@/modules/list-article/list-article-data'
 import { RelatedStory, StoryPost } from '@/modules/story/story-types'
 
 import { Blocks, renderTextWithLinks } from './blocks'
@@ -13,6 +15,7 @@ import { CopyLinkButton } from './copy-link-button'
 import { IconLink } from './icon-link'
 import { PublicDate } from './public-date'
 import { RelativePostLink } from './relative-post-link'
+import { SubscribeInviteBanner } from './subscribe-invite-banner'
 import { type ElementVariantProps, ThemeElement } from './theme-element'
 
 /** 手機文中廣告只接在第 1、第 5 段有文字的內文後面。 */
@@ -46,6 +49,7 @@ type PostLayoutProps = Pick<
   | 'publishedDate'
   | 'updatedAt'
   | 'heroImage'
+  | 'heroVideo'
   | 'heroCaption'
   | 'photographers'
   | 'camera_man'
@@ -54,6 +58,7 @@ type PostLayoutProps = Pick<
   | 'vocals'
   | 'extend_byline'
   | 'writers'
+  | 'writersInInputOrder'
   | 'brief'
   | 'content'
   | 'tags'
@@ -103,6 +108,7 @@ export default function PostLayout(props: PostLayoutProps) {
     publishedDate,
     updatedAt,
     heroImage,
+    heroVideo,
     heroCaption,
     photographers,
     camera_man,
@@ -111,6 +117,7 @@ export default function PostLayout(props: PostLayoutProps) {
     vocals,
     extend_byline,
     writers,
+    writersInInputOrder,
     brief,
     content,
     tags,
@@ -125,6 +132,13 @@ export default function PostLayout(props: PostLayoutProps) {
     renderNextUp,
     renderDable,
   } = props
+
+  const orderedWriters = writersInInputOrder?.length
+    ? writersInInputOrder
+    : writers
+  const heroVideoSource = getHeroVideoSource(heroVideo?.videoSrc)
+  const [failedVideoSource, setFailedVideoSource] = useState<string>()
+  const showHeroVideo = heroVideoSource && heroVideoSource !== failedVideoSource
 
   const theme: ElementVariantProps['theme'] = isAdvertised
     ? 'marketing'
@@ -154,14 +168,6 @@ export default function PostLayout(props: PostLayoutProps) {
     () => getTextParagraphOrdinals(content.blocks),
     [content.blocks]
   )
-  const SIZES_HERO =
-    '(min-width: 1280px) 800px, (min-width: 768px) calc(100vw - 48px), 100vw'
-  const webpSrcSet = buildSrcSet(heroImage?.resizedWebp)
-  const defaultSrcSet = buildSrcSet(heroImage?.resized)
-  const rawHeroWidth = heroImage?.imageFile?.width
-  const rawHeroHeight = heroImage?.imageFile?.height
-  const heroWidth = rawHeroWidth && rawHeroHeight ? rawHeroWidth : undefined
-  const heroHeight = rawHeroWidth && rawHeroHeight ? rawHeroHeight : undefined
 
   const summary = useMemo(() => {
     return content.blocks
@@ -180,7 +186,7 @@ export default function PostLayout(props: PostLayoutProps) {
 
   return (
     <div className="max-w-7xl pt-4 md:mx-6 md:grid-cols-12 lg:px-10 xl:mx-auto xl:grid xl:grid-cols-[repeat(12,minmax(0,1fr))_424px] xl:gap-x-14">
-      <article className="relative grid-cols-subgrid space-y-7 gap-x-0 xl:col-span-12 xl:grid xl:grid-rows-[repeat(5,min-content)_auto]">
+      <article className="relative min-w-0 grid-cols-subgrid space-y-7 gap-x-0 xl:col-span-12 xl:grid xl:grid-rows-[repeat(5,min-content)_auto]">
         {categories && Array.isArray(categories) && (
           <div className="order-1 col-span-full flex items-center justify-center md:col-span-4 md:justify-start">
             <Link href="/">
@@ -197,7 +203,6 @@ export default function PostLayout(props: PostLayoutProps) {
             <Link
               className="text-sm font-bold text-mm-base-500"
               href={`/section/${mainCategory?.slug ?? 'news'}`}
-              target="_blank"
             >
               <Typography
                 as="span"
@@ -214,7 +219,6 @@ export default function PostLayout(props: PostLayoutProps) {
                 <Link
                   className="text-sm font-bold text-mm-base-500"
                   href={`/category/${subCategories?.slug}`}
-                  target="_blank"
                 >
                   <Typography
                     as="span"
@@ -241,8 +245,9 @@ export default function PostLayout(props: PostLayoutProps) {
           publishedDate={publishedDate}
           updatedAt={updatedAt}
         />
-        <div className="sticky top-27 z-1 order-4 col-span-full flex items-start justify-around gap-x-3 bg-white p-2 md:static md:col-start-8 md:justify-end md:py-0">
+        <div className="sticky top-12 z-1 order-4 col-span-full flex items-start justify-around gap-x-3 bg-white p-2 md:static md:col-start-8 md:justify-end md:py-0">
           <IconLink
+            target="_blank"
             href="https://google.com/preferences/source?q=mirrormedia.mg"
             className="GTM-click-preferred-source flex h-7 items-center rounded-full border px-1.5 py-1 md:gap-1 md:px-2.5"
           >
@@ -310,31 +315,47 @@ export default function PostLayout(props: PostLayoutProps) {
             />
           </CopyLinkButton>
         </div>
-        <figure className="order-5 col-span-full">
-          <picture className="block">
-            {webpSrcSet && (
-              <source
-                type="image/webp"
-                srcSet={webpSrcSet}
-                sizes={SIZES_HERO}
-              />
-            )}
-            <img
-              className="h-auto w-full"
-              srcSet={defaultSrcSet}
-              sizes={SIZES_HERO}
-              src={
+        <figure className="order-5 col-span-full mx-2 max-w-full min-w-0 md:mx-0">
+          {showHeroVideo ? (
+            <video
+              key={heroVideoSource}
+              className="block aspect-video w-full max-w-full bg-black"
+              aria-label={`${title ?? ''}：封面影片`}
+              src={heroVideoSource}
+              poster={
+                heroVideo?.heroImage?.resized?.original ||
                 heroImage?.resized?.w1200 ||
-                heroImage?.resized?.w1600 ||
                 heroImage?.resized?.original ||
-                DEFAULT_OG_IMAGE_URL
+                undefined
               }
-              alt={heroCaption ?? title ?? ''}
-              width={heroWidth}
-              height={heroHeight}
+              autoPlay
+              muted
+              loop
+              controls={false}
+              disablePictureInPicture
+              playsInline
+              preload="metadata"
+              ref={(video) => {
+                // Media can fail before hydration (水合) attaches error handlers.
+                if (video?.error) setFailedVideoSource(heroVideoSource)
+              }}
+              onError={() => setFailedVideoSource(heroVideoSource)}
+            />
+          ) : (
+            <Image
+              images={toImageSet(heroImage?.resizedWebp)}
+              alt={title ?? ''}
+              loadingImage="/images-next/loading.gif"
+              defaultImage={
+                heroImage?.resized?.original ?? DEFAULT_OG_IMAGE_URL
+              }
+              priority
+              width="100%"
+              height="auto"
+              loading="eager"
               fetchPriority="high"
             />
-          </picture>
+          )}
           {heroCaption && (
             <Typography
               as="figcaption"
@@ -346,7 +367,7 @@ export default function PostLayout(props: PostLayoutProps) {
           )}
         </figure>
         <section className="order-6 col-span-full flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pb-5 md:order-2 md:col-span-8 md:col-end-0 md:justify-start md:py-0 lg:py-0">
-          <CreditNames label="文" creditPeoples={writers} />
+          <CreditNames label="文" creditPeoples={orderedWriters} />
           <CreditNames label="攝影" creditPeoples={photographers} />
           <CreditNames label="影音" creditPeoples={camera_man} />
           <CreditNames label="設計" creditPeoples={designers} />
@@ -440,11 +461,7 @@ export default function PostLayout(props: PostLayoutProps) {
         </div>
         <div className="order-9 col-span-full mx-8 flex flex-wrap gap-2">
           {displayTags.map((tag, index) => (
-            <Link
-              key={`tag-${tag?.slug ?? index}`}
-              href={`/tag/${tag?.slug}`}
-              target="_blank"
-            >
+            <Link key={`tag-${tag?.slug ?? index}`} href={`/tag/${tag?.slug}`}>
               <Badge className="text-mm-h6">{tag?.name}</Badge>
             </Link>
           ))}
@@ -460,7 +477,6 @@ export default function PostLayout(props: PostLayoutProps) {
             <Link
               href="/donate"
               target="_blank"
-              rel="noopener"
               className="inline-flex items-center gap-x-1 rounded-full border-mm-base-700 bg-mm-base-700 px-3 py-2 hover:bg-mm-base-600"
             >
               <CircleDollarSignIcon className="size-4 text-white" />
@@ -471,12 +487,7 @@ export default function PostLayout(props: PostLayoutProps) {
                 贊助本文
               </Typography>
             </Link>
-            <Link
-              href="/subscribe"
-              target="_blank"
-              rel="noopener"
-              className="inline-flex"
-            >
+            <Link href="/subscribe" className="inline-flex">
               <Typography
                 as="span"
                 className="items-center gap-x-1 rounded-full border-mm-second-700 bg-mm-second-700 px-3 py-2 text-sm leading-[1.125] font-normal text-white hover:bg-mm-second-600"
@@ -513,21 +524,7 @@ export default function PostLayout(props: PostLayoutProps) {
             ))}
           </ul>
         </div>
-        <ThemeElement
-          as="section"
-          theme="accent"
-          className="order-12 col-span-full mx-2 rounded-lg p-8 pb-10 text-lg md:mx-0"
-        >
-          鏡週刊掌握趨勢，領先一步：
-          從國際大事到生活小確幸，我們確保您不錯過任何一個重要瞬間，誠摯邀請您
-          <Link
-            href="https://www.mirrormedia.mg/login?destination=https%3A%2F%2Fwww.mirrormedia.mg%2Fmagazine"
-            className="text-lg text-mm-second-200 underline"
-          >
-            立即加入閱讀
-          </Link>
-          。
-        </ThemeElement>
+        <SubscribeInviteBanner className="order-12 col-span-full mx-2 md:mx-0" />
         <div className="order-13 col-span-full">{renderDable?.()}</div>
       </article>
 
@@ -539,6 +536,20 @@ export default function PostLayout(props: PostLayoutProps) {
 }
 
 type CreditPerson = { id: string | null; name: string | null } | null
+
+function getHeroVideoSource(source: string | null | undefined) {
+  const trimmedSource = source?.trim()
+  if (!trimmedSource) return undefined
+
+  try {
+    const url = new URL(trimmedSource, `https://${SITE_URL}`)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? trimmedSource
+      : undefined
+  } catch {
+    return undefined
+  }
+}
 
 function CreditNames({
   label,
@@ -561,7 +572,6 @@ function CreditNames({
           {index > 0 && ' '}
           <Link
             href={`/author/${person.id}`}
-            target="_blank"
             variant="muted"
             className="text-mm-subtitle"
           >
@@ -624,22 +634,4 @@ function RelativePosts({ relateds }: { relateds: StoryPost['relateds'] }) {
   }
 
   return null
-}
-
-function buildSrcSet(
-  resized?: Record<string, string | null | undefined> | null
-) {
-  if (!resized) return undefined
-  return Object.entries(resized)
-    .filter(
-      ([key, value]) =>
-        !['original', '__typename'].includes(key) && Boolean(value)
-    )
-    .sort(
-      (a, b) =>
-        parseInt(a[0].replace('w', ''), 10) -
-        parseInt(b[0].replace('w', ''), 10)
-    )
-    .map(([key, value]) => `${value} ${key.replace('w', '')}w`)
-    .join(', ')
 }

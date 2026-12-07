@@ -8,6 +8,10 @@ import { ServerStyleSheet } from 'styled-components'
 
 import { GTM_AUTH, GTM_ID, GTM_PREVIEW } from '../config/index.mjs'
 import { getGtmNoscriptSrc } from '../utils/gtm/noscript-src'
+import {
+  BROWSER_RUNTIME_CONFIG_ELEMENT_ID,
+  getBrowserRuntimeConfigJson,
+} from '../utils/weekly-api-server-url'
 export default class MyDocument extends Document {
   static async getInitialProps(ctx) {
     const sheet = new ServerStyleSheet()
@@ -36,12 +40,17 @@ export default class MyDocument extends Document {
   }
 
   render() {
-    const { inAmpMode } = this.props
     const gtmNoscriptSrc = getGtmNoscriptSrc(
       GTM_ID,
       GTM_AUTH || undefined,
       GTM_PREVIEW || undefined
     )
+    // Read from the server environment on each render; null renders nothing.
+    const browserRuntimeConfigJson = getBrowserRuntimeConfigJson()
+    // Loaded after the document paints. A render-blocking stylesheet in <head>
+    // holds back the story title, which is the mobile LCP element.
+    const googleFontStylesheet =
+      'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;500;700&display=swap'
 
     return (
       <Html lang="zh-Hant">
@@ -77,20 +86,21 @@ export default class MyDocument extends Document {
             name="google-site-verification"
             content="8tUjQvQoBEANJ6nRE9fMnsw2qODvbAgqDjSkLj-Mdw0"
           />
-          {/* AMP pages fall back to system fonts so the render-blocking font stylesheet is skipped. */}
-          {!inAmpMode && (
-            <>
-              <link rel="preconnect" href="https://fonts.googleapis.com" />
-              <link
-                rel="preconnect"
-                href="https://fonts.gstatic.com"
-                crossOrigin="anonymous"
-              />
-              <link
-                href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..900&family=Noto+Serif+TC:wght@400;600;900&display=swap"
-                rel="stylesheet"
-              />
-            </>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link
+            rel="preconnect"
+            href="https://fonts.gstatic.com"
+            crossOrigin="anonymous"
+          />
+          <noscript>
+            <link rel="stylesheet" href={googleFontStylesheet} />
+          </noscript>
+          {browserRuntimeConfigJson && (
+            <script
+              id={BROWSER_RUNTIME_CONFIG_ELEMENT_ID}
+              type="application/json"
+              dangerouslySetInnerHTML={{ __html: browserRuntimeConfigJson }}
+            />
           )}
         </Head>
 
@@ -105,6 +115,18 @@ export default class MyDocument extends Document {
             />
           </noscript>
           <Main />
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function () {
+                var link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = '${googleFontStylesheet}';
+                link.media = 'print';
+                link.onload = function () { this.media = 'all'; };
+                document.head.appendChild(link);
+              })();`,
+            }}
+          />
 
           <NextScript />
           {/* Keep the GPT command queue ready early; load the network script later from ad-enabled pages. */}

@@ -14,6 +14,7 @@ import { CopyLinkButton } from './copy-link-button'
 import ExternalArticleContent from './external-article-content'
 import { IconLink } from './icon-link'
 import { PublicDate } from './public-date'
+import { SubscribeInviteBanner } from './subscribe-invite-banner'
 import { ThemeElement } from './theme-element'
 
 type ExternalLayoutProps = Pick<
@@ -130,7 +131,6 @@ export function ExternalLayout(props: ExternalLayoutProps) {
               <Link
                 className="text-sm font-bold text-mm-base-500"
                 href={`/section/${partner?.showOnIndex ? 'news' : 'life'}`}
-                target="_blank"
               >
                 <Typography
                   as="span"
@@ -156,8 +156,9 @@ export function ExternalLayout(props: ExternalLayoutProps) {
           publishedDate={publishedDate}
           updatedAt={updatedAt}
         />
-        <div className="sticky top-27 z-1 order-4 col-span-full flex items-start justify-around gap-x-3 bg-white p-2 md:static md:col-start-8 md:justify-end md:py-0">
+        <div className="sticky top-12 z-1 order-4 col-span-full flex items-start justify-around gap-x-3 bg-white p-2 md:static md:col-start-8 md:justify-end md:py-0">
           <IconLink
+            target="_blank"
             href="https://google.com/preferences/source?q=mirrormedia.mg"
             className="flex h-7 items-center rounded-full border px-1.5 py-1 md:gap-1 md:px-2.5"
           >
@@ -254,8 +255,6 @@ export function ExternalLayout(props: ExternalLayoutProps) {
               {partner?.slug ? (
                 <Link
                   className="text-mm-base-700 underline"
-                  target="_blank"
-                  rel="noopener"
                   href={`/externals/${partner.slug}`}
                 >
                   {getCreditsHtml(credits)}
@@ -283,11 +282,7 @@ export function ExternalLayout(props: ExternalLayoutProps) {
         </div>
         <div className="order-9 col-span-full mx-8 flex flex-wrap gap-2">
           {displayTags.map((tag, index) => (
-            <Link
-              key={`tag-${tag?.slug ?? index}`}
-              href={`/tag/${tag?.slug}`}
-              target="_blank"
-            >
+            <Link key={`tag-${tag?.slug ?? index}`} href={`/tag/${tag?.slug}`}>
               <Badge className="text-mm-h6">{tag?.name}</Badge>
             </Link>
           ))}
@@ -302,7 +297,6 @@ export function ExternalLayout(props: ExternalLayoutProps) {
             <Link
               href="/donate"
               target="_blank"
-              rel="noopener"
               className="inline-flex items-center gap-x-1 rounded-full border-mm-base-700 bg-mm-base-700 px-3 py-2 hover:bg-mm-base-600"
             >
               <CircleDollarSignIcon className="size-4 text-white" />
@@ -313,12 +307,7 @@ export function ExternalLayout(props: ExternalLayoutProps) {
                 贊助本文
               </Typography>
             </Link>
-            <Link
-              href="/subscribe"
-              target="_blank"
-              rel="noopener"
-              className="inline-flex"
-            >
+            <Link href="/subscribe" className="inline-flex">
               <Typography
                 as="span"
                 className="items-center gap-x-1 rounded-full border-mm-second-700 bg-mm-second-700 px-3 py-2 text-sm leading-[1.125] font-normal text-white hover:bg-mm-second-600"
@@ -354,21 +343,7 @@ export function ExternalLayout(props: ExternalLayoutProps) {
             ))}
           </ul>
         </div>
-        <ThemeElement
-          as="section"
-          theme="accent"
-          className="order-12 col-span-full mx-2 rounded-lg p-8 pb-10 text-lg md:mx-0"
-        >
-          鏡週刊掌握趨勢，領先一步：
-          從國際大事到生活小確幸，我們確保您不錯過任何一個重要瞬間，誠摯邀請您
-          <Link
-            href="https://www.mirrormedia.mg/login?destination=https%3A%2F%2Fwww.mirrormedia.mg%2Fmagazine"
-            className="text-lg text-mm-second-200 underline"
-          >
-            立即加入閱讀
-          </Link>
-          。
-        </ThemeElement>
+        <SubscribeInviteBanner className="order-12 col-span-full mx-2 md:mx-0" />
         <div className="order-13 col-span-full">{renderDable?.()}</div>
       </article>
 

@@ -56,20 +56,7 @@ const homepageArticleInputSchema = z
     redirect: z.string().nullish(),
     sections: z.array(namedSlugSchema).nullish(),
     slug: z.string().min(1),
-    style: z
-      .union([
-        z.literal(''),
-        z.enum([
-          'article',
-          'wide',
-          'projects',
-          'photography',
-          'script',
-          'campaign',
-          'readr',
-        ]),
-      ])
-      .nullish(),
+    style: z.string().nullish(),
     title: z.string().min(1),
   })
   .passthrough()
@@ -174,12 +161,12 @@ function normalizeArticle(item: RawHomepageArticle): HomepageArticle | null {
     : memberSection
       ? '會員專區'
       : section?.name?.trim() || ''
-  const style = item.style || 'article'
+  const href = getArticleHref(item.slug, item.style, item.partner ?? '')
 
   return {
-    href: getArticleHref(item.slug, style, item.partner ?? ''),
+    href,
     imageUrl: getImageUrl(item.heroImage),
-    key: `${partnerSlug || (isPartner ? 'external' : 'story')}:${style}:${item.slug}`,
+    key: href,
     publishedDate: item.publishedDate?.trim() || '',
     sectionName,
     title: item.title,
@@ -275,12 +262,13 @@ function parseHomepageCategoryPosts(
   return result.data.flatMap((post) => {
     if (seenSlugs.has(post.slug)) return []
     seenSlugs.add(post.slug)
+    const href = `/story/${post.slug}/`
 
     return [
       {
-        href: `/story/${post.slug}/`,
+        href,
         imageUrl: post.heroImage?.trim() || DEFAULT_OG_IMAGE_URL,
-        key: `story:article:${post.slug}`,
+        key: href,
         publishedDate: post.publishedDate,
         sectionName,
         title: post.title,
@@ -310,12 +298,11 @@ function parseForumHeadlines(input: unknown): HomepageArticle[] | null {
       return
     }
 
+    const href = `/external/${itemResult.data.slug}/`
     articles.push({
-      href: getArticleHref(itemResult.data.slug, 'article', {
-        slug: 'dailycolumn',
-      }),
+      href,
       imageUrl: itemResult.data.thumb?.trim() || DEFAULT_OG_IMAGE_URL,
-      key: `external:daily-column:${itemResult.data.slug}`,
+      key: href,
       publishedDate: itemResult.data.publishedDate?.trim() || '',
       sectionName: '論壇',
       title: itemResult.data.title,
@@ -363,6 +350,7 @@ function normalizeGraphqlPosts(posts: GraphqlPost[] | null): HomepageArticle[] {
   return (posts ?? []).flatMap((post) => {
     if (!post.slug || !post.title) return []
 
+    const href = `/story/${post.slug}/`
     const section = post.sections?.[0]
     const imageUrl =
       post.heroImage?.resizedWebp?.w800 ||
@@ -375,9 +363,9 @@ function normalizeGraphqlPosts(posts: GraphqlPost[] | null): HomepageArticle[] {
 
     return [
       {
-        href: `/story/${post.slug}/`,
+        href,
         imageUrl,
-        key: `story:article:${post.slug}`,
+        key: href,
         publishedDate: post.publishedDate ?? '',
         sectionName: section?.name ?? '',
         title: post.title,

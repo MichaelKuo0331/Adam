@@ -3,6 +3,7 @@ import { FirebaseError } from 'firebase/app'
 import { createUserWithEmailAndPassword } from 'firebase/auth'
 
 import { FirebaseAuthError } from '@/constants/firebase'
+import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
 import { getAccessToken } from '@/modules/membership/membership-token'
@@ -21,7 +22,11 @@ import {
   loginIsFederatedRedirectResultLoading,
   loginPassword,
 } from '../authentication-state'
-import { isValidNewPassword } from '../password-policy'
+import PasswordConfirmationInput from '../password-confirmation-input'
+import {
+  getPasswordConfirmationInputState,
+  isValidNewPassword,
+} from '../password-policy'
 
 import FormTitle from './form-title'
 import Hint from './input-hint'
@@ -37,16 +42,20 @@ export default function MainFormRegistration({
   onSubmittingChange,
 }: MainFormRegistrationProps) {
   const dispatch = useAppDispatch()
+  const getReferrer = useReferrer()
   const [isLoading, setIsLoading] = useState(false)
   const isSubmitting = useRef(false)
   const email = useAppSelector(loginEmail)
   const password = useAppSelector(loginPassword)
+  const [passwordConfirmation, setPasswordConfirmation] = useState('')
   const isFederatedRedirectResultLoading = useAppSelector(
     loginIsFederatedRedirectResultLoading
   )
   const allowToSubmit =
     isValidEmail(email) &&
     isValidNewPassword(password) &&
+    getPasswordConfirmationInputState(password, passwordConfirmation) ===
+      InputState.Valid &&
     !isCompanyEmail(email) &&
     !isFederatedRedirectResultLoading
 
@@ -79,7 +88,10 @@ export default function MainFormRegistration({
           error.code === FirebaseAuthError.EMAIL_ALREADY_IN_USE
         )
       ) {
-        void errorHandler(normalizeError(error), { userEmail: email })
+        void errorHandler(normalizeError(error), {
+          userEmail: email,
+          referrer: getReferrer(),
+        })
       }
       dispatch(loginActions.changeState(FormState.RegisterFail))
     } finally {
@@ -99,8 +111,13 @@ export default function MainFormRegistration({
       <div className="flex flex-col">
         <RegistrationEmailInput />
         <RegistrationPasswordInput />
+        <PasswordConfirmationInput
+          password={password}
+          value={passwordConfirmation}
+          onChange={(event) => setPasswordConfirmation(event.target.value)}
+        />
       </div>
-      <div className="mb-4 flex flex-col gap-3">
+      <div className="mb-4 flex flex-col gap-3 md:mt-auto">
         <PrimaryButton
           isLoading={isLoading}
           disabled={!allowToSubmit}

@@ -26,8 +26,7 @@
     'Noto Sans TC', 'Noto Sans CJK TC', 'PingFang TC', 'Microsoft JhengHei',
     sans-serif;
   --font-mm-body:
-    'Noto Sans CJK TC', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei',
-    sans-serif;
+    'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 
   --color-mm-all-black: #0b0b0b;
   --color-mm-off-white: #fcfcfc;
@@ -151,6 +150,24 @@
   --mm-z-shell-overlay-content: 2501;
   --mm-z-shell-popover: 2600;
   --mm-z-shell-top: 10000;
+
+  --animate-podcast-pulse: podcast-pulse 1.2s infinite;
+  --animate-podcast-marquee: podcast-marquee 18s linear infinite;
+
+  @keyframes podcast-pulse {
+    50% {
+      transform: scale(1.15);
+    }
+  }
+
+  @keyframes podcast-marquee {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
 }
 
 @layer theme {
@@ -198,8 +215,3 @@
 @source '../store';
 @source '../lib';
 @source '../constants';
-
-@source not '../pages/story/amp';
-@source not '../pages/external/amp';
-@source not '../components/amp';
-@source not '../modules/*/amp';

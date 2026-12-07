@@ -2,7 +2,6 @@ import type { z } from 'zod'
 
 import {
   headersStaticJsonSchema,
-  premiumSectionsStaticJsonSchema,
   topicsStaticJsonSchema,
 } from '../api/header-static-json.schema'
 import { monitorZodSafeParse } from '../zod-monitor'
@@ -20,12 +19,6 @@ const staticJsonMonitorEntries: StaticJsonMonitorEntry[] = [
     boundary: 'gcs-static-json:header_headers',
     schemaName: 'headersStaticJsonSchema',
     schema: headersStaticJsonSchema,
-  },
-  {
-    fileName: 'header_member.json',
-    boundary: 'gcs-static-json:header_member',
-    schemaName: 'premiumSectionsStaticJsonSchema',
-    schema: premiumSectionsStaticJsonSchema,
   },
   {
     fileName: 'header_topics.json',

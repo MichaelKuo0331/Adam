@@ -20,6 +20,10 @@ import {
   paperMagazineOrderInputSchema,
   PLAN_LIST,
 } from '../../modules/paper-magazine/paper-magazine-data'
+import {
+  buildOrderBindingCookie,
+  getOrderBindingSecret,
+} from '../../utils/newebpay.mjs'
 import { normalizeError } from '../../utils/normalize-error'
 
 type NewebpayTradeInfo = NonNullable<
@@ -70,8 +74,7 @@ async function fireGqlRequest(
 }
 
 async function getPaymentDataOfMagazineOrders(
-  variables: FetchPaymentDataOfPapermagMutationVariables,
-  returnUrl?: string
+  variables: FetchPaymentDataOfPapermagMutationVariables
 ): Promise<PaymentDataOfMagazineOrders> {
   const { data } = await fireGqlRequest(fetchPaymentDataOfPapermag, variables)
   const tradeInfo = data?.createNewebpayTradeInfoForMagazineOrder
@@ -83,10 +86,9 @@ async function getPaymentDataOfMagazineOrders(
     createNewebpayTradeInfoForMagazineOrder: {
       ...tradeInfo,
       ReturnURL:
-        returnUrl ??
-        (ENV === 'local'
+        ENV === 'local'
           ? `http://localhost:3000/papermag/return`
-          : `https://${SITE_URL}/papermag/return`),
+          : `https://${SITE_URL}/papermag/return`,
       CREDIT: 1,
       Version: '2.2',
     },
@@ -113,14 +115,7 @@ export default async function EncryptInfo(
     const variables: FetchPaymentDataOfPapermagMutationVariables = {
       data: paymentInput,
     }
-    // TODO(P7): Remove this temporary dev-v4 override before promoting P7 to dev.
-    // Match only this fixed host; never build a return URL from request headers.
-    const returnUrl =
-      ENV === 'dev' &&
-      req.headers.host?.toLowerCase() === 'dev-v4.mirrormedia.mg'
-        ? 'https://dev-v4.mirrormedia.mg/papermag/return'
-        : undefined
-    const data = await getPaymentDataOfMagazineOrders(variables, returnUrl)
+    const data = await getPaymentDataOfMagazineOrders(variables)
     const infoForNewebpay = data.createNewebpayTradeInfoForMagazineOrder
 
     const itemCode = paymentInput.merchandise.connect.code
@@ -143,6 +138,14 @@ export default async function EncryptInfo(
     const encryptPostData =
       await newebpay.getEncryptedFormPostData(infoForNewebpay)
 
+    // 結果頁用這張 cookie 確認是同一個瀏覽器下的單，才顯示訂購人資料
+    res.setHeader(
+      'Set-Cookie',
+      buildOrderBindingCookie(
+        infoForNewebpay.MerchantOrderNo,
+        getOrderBindingSecret(NEWEBPAY_PAPERMAG_KEY, NEWEBPAY_PAPERMAG_IV)
+      )
+    )
     res.send({
       status: 'success',
       data: encryptPostData,

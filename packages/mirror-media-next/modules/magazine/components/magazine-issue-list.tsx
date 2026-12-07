@@ -16,16 +16,17 @@ import type { SpecialMagazine, WeeklyMagazine } from '../magazine-types'
 
 type MagazineLinkProps = {
   children: ReactNode
+  external: boolean
   href: string | null
 }
 
-function MagazineLink({ children, href }: MagazineLinkProps) {
+function MagazineLink({ children, href, external }: MagazineLinkProps) {
   return (
     <Link
       className="group block hover:no-underline"
       href={href || '/magazine'}
-      rel={href ? 'noopener' : undefined}
-      target={href ? '_blank' : undefined}
+      rel={external && href ? 'noopener' : undefined}
+      target={external && href ? '_blank' : undefined}
       variant="plain"
     >
       {children}
@@ -55,7 +56,7 @@ function IssueCard({
 
   return (
     <li className="relative w-33 md:w-36">
-      <MagazineLink href={href}>
+      <MagazineLink href={href} external={!isWeekly}>
         <div className="relative h-45 w-33 overflow-hidden bg-mm-neutral-100 md:h-49 md:w-36 [&_img]:w-full">
           <Image
             images={normalizeMagazineImageSet(magazine.coverPhoto?.resized)}

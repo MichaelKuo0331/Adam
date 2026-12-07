@@ -94,12 +94,6 @@ docker build \
 docker run --rm -p 3000:3000 mirror-media-next
 ```
 
-AMP proxy runtime（AMP 代理執行期）：
-
-```bash
-docker run --rm -e PROXY_AMP=true -p 3000:3000 mirror-media-next
-```
-
 ## Repository architecture（程式庫架構）
 
 本節是 `packages/mirror-media-next/` 的 committed reference（進版控參考）。架構依 ownership（所有權）與 dependency direction（依賴方向）說明，不把交付階段當作檔案分類，也不能把尚未建立的 target directory（目標目錄）當成已落地功能。
@@ -203,30 +197,24 @@ packages/mirror-media-next/
 
 Target map（目標架構圖）可以列出尚未完成的 ownership，但不以 `.gitkeep`、空 barrel 或 placeholder（占位檔）製造實體目錄。`components/common/`、`components/shell/`、`modules/<capability>/components/` 與任何 shared capability module（共用能力模組）仍必須由真實 consumer（使用端）與明確 ownership 賺得。
 
-### Current Podcast migration state（Podcast 目前遷移狀態）
+### Podcast ownership（Podcast 所有權）
 
-目前 type／data 已進入 capability module；六個 JavaScript UI 仍是 Legacy capability UI bridge（舊版能力 UI 橋接）：
+Podcast 的型別、資料處理與 UI 均由 `modules/podcast/` 持有，頁面保留路由組合與 `getServerSideProps`：
 
 ```text
 packages/mirror-media-next/
-├── pages/
-│   └── podcasts/
-│       └── index.tsx                   # Route composition + GSSP
-├── modules/
-│   └── podcast/
-│       ├── podcast-types.ts
-│       └── podcast-data.ts
-└── components/
-    └── podcast/                        # Legacy capability UI bridge
-        ├── audio-player.js
-        ├── author-select-dropdown.js
-        ├── play-pause-button.js
-        ├── podcast-card.js
-        ├── podcast-list.js
-        └── podcast-modal.js
+├── pages/podcasts/index.tsx             # Route composition + GSSP
+└── modules/podcast/
+    ├── podcast-types.ts
+    ├── podcast-data.ts
+    └── components/
+        ├── audio-player.tsx
+        ├── author-select-dropdown.tsx
+        ├── play-pause-button.tsx
+        ├── podcast-card.tsx
+        ├── podcast-list.tsx
+        └── podcast-modal.tsx
 ```
-
-Legacy bridge 不承接新的 ownership。等六個元件完成 `.tsx` 遷移、互動與無障礙驗證，並將所有 consumers 更新到 `modules/podcast/components/` 後，刪除 `components/podcast/` 舊路徑。執行時程與 owner 放在 local-only execution 文件，不寫入這份長期架構表。
 
 ### Current membership and commerce ownership（目前會員與商務能力所有權）
 
@@ -259,12 +247,12 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 
 `components/ui/` 以 shadcn UI 為主。由 shadcn 衍生／客製，以及專案依相同慣例撰寫的低階 primitives 都可放在這裡；元件不得包含 route 或 business behavior（業務行為）。
 
-**PageShell**：一般非 AMP 頁面使用 `components/shell/` 的 `PageShell`。
+`PageShell` 是 `components/shell/` 唯一的頁面外殼組合入口，也是一般 UI routes（使用者介面路由）的標準入口。它直接擁有 application shell（應用外殼）的 flex／`min-h-dvh` 結構與 slot order（插槽順序），固定組合 `CustomHead`、`SiteHeader`、`GDPRNotification` 與 `BackToTop`，預設加入 `SiteFooter` 與 `IdleTimeoutModal`。route-specific metadata（路由專屬中繼資料）透過 `head` prop（屬性）傳入；route 只有在補充文章時間或 JSON-LD 等特殊標籤時才另外使用 `next/head`，不應再自行 render `CustomHead`。只有已確認需保留原畫面的頁面才可使用 `withFooter={false}` 或 `withIdleTimeout={false}`；route 不應自行建立另一套 shell variant（外殼變體）。
 
 - route 在 `getServerSideProps` 呼叫 `fetchShellHeaderData()`，把結果當 props 傳入。
 - 頁面 metadata 透過 `head` prop 傳入。`CustomHead` 預設可被索引；帳號流程與 404／500 要設 `noindex`。
 - 只有需要保留原畫面的頁面才使用 `withFooter={false}` 或 `withIdleTimeout={false}`。
-- AMP 頁面使用 `components/amp/amp-layout`；`pages/500.js` 是不取資料的靜態錯誤頁。兩者都不使用 `PageShell`。
+- `pages/500.tsx` 是獨立於 `PageShell` 的靜態錯誤頁，顯示錯誤畫面時不需要資料請求。
 - `components/shared/layout.js`、`layout-full.js` 與 `LegacyLayoutAdapter` 是讓既有 JavaScript routes 接到 `PageShell` 的相容層，使用端遷移完後刪除。
 
 ### Component placement guide（元件放置指南）
@@ -310,7 +298,7 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 - Root `hooks/`／`utils/` 只保留跨能力、符合執行環境的內容；capability-specific code（能力專屬程式）放回最近 module。
 - `type/` 不再新增；feature-owned types 放最近 module，`types/` 只保留外部套件的 ambient declarations。
 - Tailwind current breakpoints（現行斷點）為 `sm: 640px`、`md: 768px`、`lg: 1024px`、`xl: 1280px`、`2xl: 1536px`；舊版視覺一致性使用 `legacy-*`。
-- Tailwind `@source` 只在真實 module component 開始產生 classes 時加入；AMP code 必須保持可排除。
+- Tailwind `@source` 只在真實 module component 開始產生 classes 時加入。
 
 ### Minimum checks（最低檢查）
 
@@ -322,15 +310,15 @@ pnpm codegen:check
 pnpm build
 ```
 
-另外驗證受影響 route；變更涉及 client／server、Tailwind 或 AMP 邊界時，再補對應的 bundle、CSS 或 validator 證據。
+另外驗證受影響 route；變更涉及 client／server 或 Tailwind 邊界時，再補對應的 bundle 或 CSS 證據。
 
 ## v4.0 架構基準
 
 `mirror-media-next` v4.0 的現行架構與維護限制如下；只有在對應實作完成變更後，才應同步更新或移除這些限制：
 
-- Framework and routing（框架與路由）：使用 Next.js 15.5.22、React 19.2.7 與 Pages Router（頁面路由器），並保留 `/story/amp/[slug]`、`/external/amp/[slug]` 內建 AMP 路由。Next.js 16 已移除內建 AMP API；升級前必須先決定 AMP 的替代或退場方式，並驗證 Turbopack（打包工具）與 SVG、GraphQL 等既有 webpack loaders（webpack 載入器）的相容性。
+- Framework and routing（框架與路由）：使用 Next.js 15.5.22、React 19.2.7 與 Pages Router（頁面路由器）。升級 Next.js 16 前必須先驗證 Turbopack（打包工具）與 SVG、GraphQL 等既有 webpack loaders（webpack 載入器）的相容性。
 - App Router（應用程式路由器）：目前未使用。若要導入，必須同時設計 `getServerSideProps`、styled-components SSR、Apollo SSR 與會員個人化驗證流程的替代方案；不可只搬移路由檔案。
-- Deployment（部署）：Docker runtime（Docker 執行期）依賴 `output: 'standalone'`、monorepo output tracing（單一儲存庫輸出追蹤）與 repository-root build context（儲存庫根目錄建置上下文）。調整 Next.js、pnpm workspace 或 Dockerfile 後，必須確認一般模式及 `PROXY_AMP=true` 都能建置與啟動。
+- Deployment（部署）：Docker runtime（Docker 執行期）依賴 `output: 'standalone'`、monorepo output tracing（單一儲存庫輸出追蹤）與 repository-root build context（儲存庫根目錄建置上下文）。調整 Next.js、pnpm workspace 或 Dockerfile 後，必須確認能建置與啟動。
 - TypeScript：採 `strict: true`、`allowJs: true` 漸進遷移；既有 JavaScript 可繼續維護，但不得新增 application（應用程式）`.js`／`.jsx` 檔，請使用 `.ts`／`.tsx`。
 
 ### Auth-only Service Worker（僅供身分驗證的服務工作執行緒）
@@ -405,24 +393,23 @@ ref: https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html#cas
 
 ## Environment Variables (環境變數)
 
-| 變數名稱                    | 資料型態   | 初始值                    | 變數說明                                                                                                                                                                                                                                       |
-| --------------------------- | ---------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NEXT_PUBLIC_ENV             | 字串       | 'local'                   | 系統環境 (`local`, `dev`, `staging`, `prod`)                                                                                                                                                                                                   |
-| NEXT_PUBLIC_IS_PREVIEW_MODE | 字串(布林) | `undefined`               | 是否為 preview mode                                                                                                                                                                                                                            |
-| PROXY_AMP                   | 字串       | `undefined`               | 是否為 proxy AMP 模式                                                                                                                                                                                                                          |
-| PROXY_SERVER_PORT           | 字串(整數) | `3000`                    | proxy server port                                                                                                                                                                                                                              |
-| PROXIED_SERVER_PORT         | 字串(整數) | `3001`                    | 被 proxy 的 next.js server port                                                                                                                                                                                                                |
-| FIREBASE_ADMIN_CREDENTIAL   | 字串(JSON) | ''                        | Firebase 專案所屬服務帳號的密鑰資訊，參考：[Initialize the SDK in non-Google environments#To generate a private key file for your service account](https://firebase.google.com/docs/admin/setup#initialize_the_sdk_in_non-google_environments) |
-| NEWEBPAY_PAPERMAG_KEY       | 字串       | `'newebpay-papermag-key'` | 藍新商店 key                                                                                                                                                                                                                                   |
-| NEWEBPAY_PAPERMAG_IV        | 字串       | `'newebpay-papermag-iv'`  | 藍新商店 iv                                                                                                                                                                                                                                    |
-| INTERNAL_API_KEY            | 字串       | `''`                      | 僅伺服器執行期讀取；紙本訂單建立與付款回站查詢呼叫會員代理時使用。須與會員後端設定相符，不得改為 `NEXT_PUBLIC_` 變數或送到瀏覽器；預覽模式不傳至 CMS                                                                                           |
-| GOOGLE_SHEETS_PRIVATE_KEY   | 字串(JSON) | `''`                      | 呼叫 google sheet API 所使用的 service account token 資訊                                                                                                                                                                                      |
-| GOOGLE_SHEETS_CLIENT_EMAIL  | 字串       | `undefined`               | 呼叫 google sheet API 所使用的 service account 名稱                                                                                                                                                                                            |
-| GOOGLE_SHEETS_CLIENT_ID     | 字串       | `undefined`               | 呼叫 google sheet API 所使用的 service account ID                                                                                                                                                                                              |
-| GOOGLE_SHEET_SLOT_ID        | 字串       | `undefined`               | 抽獎資訊所使用的 spreadsheet ID                                                                                                                                                                                                                |
-| STORY_GQL_ENDPOINT          | 字串       | 依 `NEXT_PUBLIC_ENV` 決定 | 覆寫 story GraphQL endpoint；未設定時使用各環境預設值                                                                                                                                                                                          |
-| GCS_FUSE_MOUNT_DIR          | 字串       | `/statics`                | Server-side static JSON 的 GCS FUSE mount path                                                                                                                                                                                                 |
-| GCS_FUSE_STATIC_BUCKET      | 字串       | 依 `NEXT_PUBLIC_ENV` 決定 | GCS FUSE static bucket 名稱                                                                                                                                                                                                                    |
+| 變數名稱                           | 資料型態   | 初始值                    | 變數說明                                                                                                                                                                                                                                                                                                       |
+| ---------------------------------- | ---------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NEXT_PUBLIC_ENV                    | 字串       | 'local'                   | 系統環境 (`local`, `dev`, `staging`, `prod`)                                                                                                                                                                                                                                                                   |
+| NEXT_PUBLIC_IS_PREVIEW_MODE        | 字串(布林) | `undefined`               | 是否為 preview mode                                                                                                                                                                                                                                                                                            |
+| FIREBASE_ADMIN_CREDENTIAL          | 字串(JSON) | ''                        | Firebase 專案所屬服務帳號的密鑰資訊，參考：[Initialize the SDK in non-Google environments#To generate a private key file for your service account](https://firebase.google.com/docs/admin/setup#initialize_the_sdk_in_non-google_environments)                                                                 |
+| INTERNAL_API_KEY                   | 字串       | `''`                      | 紙本雜誌建單及付款回站查單時，伺服器呼叫會員代理所用的金鑰，須與後端設定一致。                                                                                                                                                                                                                                 |
+| NEWEBPAY_PAPERMAG_KEY              | 字串       | `'newebpay-papermag-key'` | 藍新商店 key                                                                                                                                                                                                                                                                                                   |
+| NEWEBPAY_PAPERMAG_IV               | 字串       | `'newebpay-papermag-iv'`  | 藍新商店 iv                                                                                                                                                                                                                                                                                                    |
+| GOOGLE_SHEETS_PRIVATE_KEY          | 字串(JSON) | `''`                      | 呼叫 google sheet API 所使用的 service account token 資訊                                                                                                                                                                                                                                                      |
+| GOOGLE_SHEETS_CLIENT_EMAIL         | 字串       | `undefined`               | 呼叫 google sheet API 所使用的 service account 名稱                                                                                                                                                                                                                                                            |
+| GCP_PROJECT_ID                     | 字串       | 正式環境專案 ID           | Server-side（API routes、SSR）寫入 Cloud Logging 與 log trace 路徑所用的 GCP 專案 ID；未設定時使用 `mirrormedia-1470651750304`                                                                                                                                                                                 |
+| STORY_GQL_ENDPOINT                 | 字串       | 依 `NEXT_PUBLIC_ENV` 決定 | 覆寫 story GraphQL endpoint；未設定時使用各環境預設值                                                                                                                                                                                                                                                          |
+| WEEKLY_API_SERVER_ORIGIN_SERVER    | 字串       | 依 `NEXT_PUBLIC_ENV` 決定 | 覆寫 server-side（SSR、API routes）呼叫 weekly API server 的 hostname（不含 scheme）；未設定時使用各環境預設值。瀏覽器端不讀這個變數，仍使用各環境預設值                                                                                                                                                       |
+| PREVIEW_SERVER_ORIGIN_SERVER       | 字串       | 依 `NEXT_PUBLIC_ENV` 決定 | 覆寫 server-side 呼叫 CMS preview server 的 hostname（不含 scheme）；未設定時使用各環境預設值。瀏覽器端不讀這個變數，仍使用各環境預設值                                                                                                                                                                        |
+| WEEKLY_API_SERVER_BROWSER_RELATIVE | 字串(布林) | `undefined`               | 設為 `'true'` 時，瀏覽器端呼叫 weekly API server（`/access-token`、`/content/graphql`、`/member/graphql`）改用目前網域的相對路徑；由 server 在每次 SSR 時讀取並寫入頁面，非 build 時決定。只能用在網域已將這些路徑轉到 weekly API server 的環境；preview mode 不受影響。未設定時瀏覽器使用各環境預設的絕對網址 |
+| GCS_FUSE_MOUNT_DIR                 | 字串       | `/statics`                | Server-side static JSON 的 GCS FUSE mount path                                                                                                                                                                                                                                                                 |
+| GCS_FUSE_STATIC_BUCKET             | 字串       | 依 `NEXT_PUBLIC_ENV` 決定 | GCS FUSE static bucket 名稱；dev 與 local 的 `URL_STATIC_COLUMN_SECTION_POSTS` 也指向這個 bucket                                                                                                                                                                                                               |
 
 公開建置變數須透過 Cloud Build（雲端建置服務）與 Docker 建置參數傳入；`INTERNAL_API_KEY` 等伺服器執行期變數則設定在 Cloud Run（雲端容器服務）的執行環境或機密參照，僅新增建置替代變數不會自動傳入執行中的服務。
 

@@ -47,7 +47,8 @@ const generateUserBehaviorLogInfo = (
     userEmail,
     firebaseId = '',
     isMemberArticle = false,
-    writers,
+    writers = '',
+    referrer = document.referrer,
   } = payload
   const userAgent = window.navigator.userAgent
   const triggerEvent = {
@@ -67,7 +68,7 @@ const generateUserBehaviorLogInfo = (
     'screen-size': getWindowSizeInfo(),
   }
   const pageInfo: LogPageInfo = {
-    referral: document.referrer,
+    referral: referrer,
     'page-url': window.location.href,
     'page-type': getFormattedPageType(pathname, isMemberArticle),
   }

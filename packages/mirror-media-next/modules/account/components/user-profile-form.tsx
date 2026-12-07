@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Typography } from '@/components/ui/typography'
+import { useReferrer } from '@/context/referrer'
 import { useMembership } from '@/modules/membership/membership-context'
 import { generateErrorReportInfo } from '@/utils/log/error-log'
 import { sendErrorLog } from '@/utils/log/send-log'
@@ -89,6 +90,7 @@ export default function UserProfileForm({
   onSaved,
   signInProvider,
 }: UserProfileFormProps) {
+  const getReferrer = useReferrer()
   const [userName, setUserName] = useState('')
   const [userGender, setUserGender] = useState('')
   const [userYear, setUserYear] = useState('')
@@ -137,6 +139,7 @@ export default function UserProfileForm({
         }
       } catch (error) {
         const errorReport = generateErrorReportInfo(normalizeError(error), {
+          referrer: getReferrer(),
           userEmail: userEmail,
           firebaseId: firebaseId,
           memberType: memberType,
@@ -148,7 +151,7 @@ export default function UserProfileForm({
     if (firebaseId && accessToken) {
       getMemberProfile()
     }
-  }, [firebaseId, accessToken, memberType, userEmail, router])
+  }, [getReferrer, firebaseId, accessToken, memberType, userEmail, router])
 
   const cityNames = useMemo(() => {
     return taiwanDistrictOptions.map((data) => {
@@ -199,6 +202,7 @@ export default function UserProfileForm({
       onSaved('success')
     } catch (error) {
       const errorReport = generateErrorReportInfo(normalizeError(error), {
+        referrer: getReferrer(),
         userEmail: userEmail,
         firebaseId: firebaseId,
         memberType: memberType,

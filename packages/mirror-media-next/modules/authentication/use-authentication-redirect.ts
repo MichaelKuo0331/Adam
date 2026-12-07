@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { useRouter } from 'next/router'
 
+import { SITE_BASE_PATH } from '@/config/index.mjs'
+
 import { getAuthenticationDestination } from './authentication-redirect'
 
 export default function useRedirect() {
@@ -12,7 +14,8 @@ export default function useRedirect() {
     }
     const destination = getAuthenticationDestination(
       router.query,
-      window.location.origin
+      window.location.origin,
+      SITE_BASE_PATH
     )
 
     // TODO: there are some privileged pages under construction,

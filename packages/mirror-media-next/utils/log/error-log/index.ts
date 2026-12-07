@@ -58,6 +58,7 @@ const generateErrorReportInfo = (
     userEmail,
     firebaseId = '',
     isMemberArticle = false,
+    referrer = document.referrer,
   } = payload
   const userAgent = window.navigator.userAgent
   const errorLog = {
@@ -80,7 +81,7 @@ const generateErrorReportInfo = (
     'screen-size': getWindowSizeInfo(),
   }
   const pageInfo: LogPageInfo = {
-    referral: document.referrer,
+    referral: referrer,
     'page-url': window.location.href,
     'page-type': getFormattedPageType(pathname, isMemberArticle),
   }
@@ -95,7 +96,7 @@ const generateErrorReportInfo = (
       httpRequest: {
         url: window.location.href,
         userAgent,
-        referrer: document.referrer,
+        referrer,
       },
     },
     errorLog,

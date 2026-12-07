@@ -118,17 +118,8 @@ const paperMagazineOrderInputSchema = z
 
 const newebPayReturnSchema = z
   .object({
-    Status: z.string(),
-    TradeInfo: z.unknown().optional(),
-  })
-  .passthrough()
-
-const decryptedTradeInfoSchema = z
-  .object({
-    Result: z
-      .object({ MerchantOrderNo: z.string().min(1) })
-      .passthrough()
-      .optional(),
+    TradeInfo: z.string(),
+    TradeSha: z.string(),
   })
   .passthrough()
 
@@ -160,7 +151,6 @@ async function createPaperMagazinePayment(input: PaperMagazineOrderInput) {
 export {
   COUPON_DISCOUNT,
   createPaperMagazinePayment,
-  decryptedTradeInfoSchema,
   getMerchandiseAndShippingFeeInfo,
   getPlanInfoByIdAndShouldFreight,
   newebPayReturnSchema,

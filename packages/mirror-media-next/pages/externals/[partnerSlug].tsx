@@ -15,6 +15,7 @@ import { useDisplayAd } from '@/hooks/useDisplayAd'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
 import PartnerArticles from '@/modules/externals/components/partner-articles'
 import { toExternalListItemData } from '@/modules/externals/externals-data'
+import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import { getLogTraceObject } from '@/utils'
@@ -55,7 +56,7 @@ export default function ExternalPartnerPage({
    * external 沒有 section，是由 partner 的 `showOnIndex` 代替：真的算「時事」，
    * 否則算「生活」。
    *
-   * 舊版這段推導在 `components/externals/externals-list.js` 裡，從
+   * 舊版列表元件從
    * `renderList[0].partner.showOnIndex` 取第 1 筆 item 的 `partner.showOnIndex`。
    * 去抓 gptPageKey
    * 現在列表共用 `ArticleList`，它收的 `ArticleListItemData` 沒有 `partner` 欄位
@@ -79,6 +80,7 @@ export default function ExternalPartnerPage({
         }}
         headerData={headerData}
       >
+        <ItemListJsonLd items={externals} totalCount={externalsCount} />
         <ListPageMain>
           <GPT_Placeholder
             shouldShowAd={shouldShowAd}
@@ -142,7 +144,6 @@ export const getServerSideProps = (async ({ params, req, res }) => {
         cachePolicy: 'max-age',
         cacheTime: 600,
         sharedCacheTime: 600,
-        staleWhileRevalidate: 3600,
       },
       req.url
     )

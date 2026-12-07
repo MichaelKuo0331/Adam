@@ -101,14 +101,14 @@ export default function MainFormStart() {
     >
       <section
         className={cn(
-          'col-start-1 row-start-1 flex min-w-0 justify-center self-start',
+          'col-start-1 row-start-1 flex min-w-0 justify-center self-start md:self-stretch',
           isRegistration && 'invisible'
         )}
         aria-label="登入"
         aria-hidden={isRegistration}
         inert={isRegistration}
       >
-        <FormWrapper className="2xl:my-15">
+        <FormWrapper className="md:flex md:min-h-[664px] md:flex-col 2xl:my-15">
           {modeSwitch}
           <fieldset
             className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0 disabled:opacity-50"
@@ -138,14 +138,14 @@ export default function MainFormStart() {
       </section>
       <section
         className={cn(
-          'col-start-1 row-start-1 flex min-w-0 justify-center self-start',
+          'col-start-1 row-start-1 flex min-w-0 justify-center self-start md:self-stretch',
           !isRegistration && 'invisible'
         )}
         aria-label="註冊"
         aria-hidden={!isRegistration}
         inert={!isRegistration}
       >
-        <FormWrapper className="2xl:my-15">
+        <FormWrapper className="md:flex md:min-h-[664px] md:flex-col 2xl:my-15">
           {modeSwitch}
           <MainFormRegistration onSubmittingChange={handleSubmittingChange} />
           <ReminderSection />

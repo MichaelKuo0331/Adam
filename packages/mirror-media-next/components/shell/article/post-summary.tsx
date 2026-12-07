@@ -47,7 +47,7 @@ export function ArticleSummary({ items }: ArticleSummaryProps) {
       >
         <ul>
           {items.map((item, index) => (
-            <li key={index} className="ml-5 list-decimal text-mm-base-700">
+            <li key={index} className="ml-8 list-decimal text-mm-base-700">
               <Typography
                 as="a"
                 href={`#heading-${index + 1}`}

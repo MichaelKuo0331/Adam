@@ -13,7 +13,6 @@
 | `/api/error-report` | `error-report.ts` | 寫入 client-side error（用戶端錯誤）至 Google Cloud Logging                |
 | `/api/search`       | `search.ts`       | 驗證搜尋參數，透過 Redis cache（Redis 快取）與 SearchLite API 取得搜尋結果 |
 | `/api/googlesheet`  | `googlesheet.ts`  | 將指定 row（資料列）新增至 Google Spreadsheet；只接受 `POST`               |
-| `/api/slot-sheet`   | `slot-sheet.ts`   | 讀寫抽獎活動的 Google Sheet、檢查參加狀態並計算中獎機率                    |
 
 `utils/api/recommendation.ts` 是 server-side helper（伺服器端輔助函式），不是 API route；不存在 `/api/recomemd` 或 `/api/recommendation` endpoint。
 

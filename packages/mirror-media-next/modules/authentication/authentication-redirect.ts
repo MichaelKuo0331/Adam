@@ -1,55 +1,56 @@
-const defaultAuthenticationDestination = '/premiumsection/member'
-
 type AuthenticationRedirectQuery = Record<string, string | string[] | undefined>
 
-function getDefaultDestinationUrl(
-  query: AuthenticationRedirectQuery,
-  origin: string
+function mergeAuthenticationQuery(
+  params: URLSearchParams,
+  query: AuthenticationRedirectQuery
 ) {
-  const url = new URL(defaultAuthenticationDestination, origin)
-  const entries: [string, string][] = []
-
   for (const [key, value] of Object.entries(query)) {
     if (key === 'destination' || value === undefined) continue
-    if (Array.isArray(value)) {
-      for (const item of value) entries.push([key, item])
-    } else {
-      entries.push([key, value])
+    params.delete(key)
+    for (const item of Array.isArray(value) ? value : [value]) {
+      params.append(key, item)
     }
   }
-
-  url.search = new URLSearchParams(entries).toString()
-  return url.href
 }
 
 function getAuthenticationDestination(
   query: AuthenticationRedirectQuery,
-  origin: string
+  origin: string,
+  basePath = ''
 ) {
-  const fallbackUrl = getDefaultDestinationUrl(query, origin)
-  const destination = query.destination
-  const candidate = Array.isArray(destination)
-    ? destination.find((value) => value.trim() !== '')
-    : destination
-
-  const normalizedCandidate = candidate?.trim()
-  if (!normalizedCandidate || normalizedCandidate === '/') return fallbackUrl
-
-  try {
-    const destinationUrl = new URL(normalizedCandidate, origin)
-    const currentOrigin = new URL(origin).origin
-    if (
-      destinationUrl.origin !== currentOrigin ||
-      destinationUrl.username ||
-      destinationUrl.password
-    ) {
-      return fallbackUrl
+  const candidates = Array.isArray(query.destination)
+    ? query.destination
+    : [query.destination]
+  const destination = candidates.find((value) => value?.trim())?.trim()
+  let target = new URL('/', origin)
+  if (destination) {
+    try {
+      const candidate = new URL(destination, origin)
+      if (
+        candidate.protocol === target.protocol &&
+        candidate.origin === target.origin &&
+        !candidate.username &&
+        !candidate.password
+      ) {
+        target = candidate
+      }
+    } catch {
+      // Keep the homepage when the destination cannot be parsed.
     }
-    return destinationUrl.href
-  } catch {
-    return fallbackUrl
   }
+
+  if (
+    basePath &&
+    target.pathname !== basePath &&
+    !target.pathname.startsWith(`${basePath}/`)
+  ) {
+    target.pathname =
+      target.pathname === '/' ? basePath : basePath + target.pathname
+  }
+
+  mergeAuthenticationQuery(target.searchParams, query)
+  return target.href
 }
 
-export { getAuthenticationDestination }
+export { getAuthenticationDestination, mergeAuthenticationQuery }
 export type { AuthenticationRedirectQuery }
