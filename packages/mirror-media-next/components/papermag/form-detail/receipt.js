@@ -39,6 +39,7 @@ const Warning = styled.p`
   color: #e51731;
   font-size: 14px;
   font-weight: 400;
+  margin-top: 8px;
   animation: ${shakeAnimation} 0.3s ease-in-out;
 `
 
@@ -243,15 +244,14 @@ export default function Receipt({
       >
         捐贈
       </RadioInput>
-      {showDetails && (
-        <div>
-          {receiptOption === RECEIPT_OPTION.DONATE && (
-            <CustomDropdown
-              options={donateOptions}
-              onSelect={handleDonateOptionSelect}
-            />
-          )}
-        </div>
+      {showDetails && receiptOption === RECEIPT_OPTION.DONATE && (
+        <CustomDropdown
+          name="donate-option"
+          options={donateOptions}
+          onSelect={handleDonateOptionSelect}
+          errorMessage="請選擇捐贈單位"
+          required
+        />
       )}
       <RadioInput
         value={RECEIPT_OPTION.WITH_CARRIER}
@@ -260,41 +260,40 @@ export default function Receipt({
       >
         二聯式發票（含載具）
       </RadioInput>
-      {showDetails && (
+      {showDetails && receiptOption === RECEIPT_OPTION.WITH_CARRIER && (
         <div>
-          {receiptOption === RECEIPT_OPTION.WITH_CARRIER && (
-            <>
-              <CustomDropdown
-                options={invoiceWithCarrierOptions}
-                onSelect={handleInvoiceCarrierOptionSelect}
-              />
-              {selectedInvoiceCarrierOption?.name === '手機條碼' && (
-                <FormInput
-                  name="barcode"
-                  type="text"
-                  placeholder="斜線字元 /，後接 7 個大寫英數字或特殊符號"
-                  value={barcodeValue}
-                  onChange={handleBarcodeChange}
-                  errorMessage="請輸入有效的手機條碼"
-                  required
-                  pattern="/[0-9A-Z.\-+]{7}" //start with "/" followed by exactly 7 characters from 0-9 A-Z . - +
-                  style={{ marginTop: '-16px' }}
-                />
-              )}
-              {selectedInvoiceCarrierOption?.name === '自然人憑證' && (
-                <FormInput
-                  name="certificate"
-                  type="text"
-                  placeholder="2 個大寫英文字元，後接 14 個數字"
-                  value={certificateValue}
-                  onChange={handleCertificateChange}
-                  errorMessage="請輸入有效的自然人憑證"
-                  required
-                  pattern="[A-Z]{2}\d{14}" //2 uppercase English letters followed by 14 digits
-                  style={{ marginTop: '-16px' }}
-                />
-              )}
-            </>
+          <CustomDropdown
+            name="carrier-option"
+            options={invoiceWithCarrierOptions}
+            onSelect={handleInvoiceCarrierOptionSelect}
+            errorMessage="請選擇載具類型"
+            required
+          />
+          {selectedInvoiceCarrierOption?.name === '手機條碼' && (
+            <FormInput
+              name="barcode"
+              type="text"
+              placeholder="斜線字元 /，後接 7 個大寫英數字或特殊符號"
+              value={barcodeValue}
+              onChange={handleBarcodeChange}
+              errorMessage="請輸入有效的手機條碼"
+              required
+              pattern="/[0-9A-Z.\-+]{7}" //start with "/" followed by exactly 7 characters from 0-9 A-Z . - +
+              style={{ marginTop: '-16px' }}
+            />
+          )}
+          {selectedInvoiceCarrierOption?.name === '自然人憑證' && (
+            <FormInput
+              name="certificate"
+              type="text"
+              placeholder="2 個大寫英文字元，後接 14 個數字"
+              value={certificateValue}
+              onChange={handleCertificateChange}
+              errorMessage="請輸入有效的自然人憑證"
+              required
+              pattern="[A-Z]{2}\d{14}" //2 uppercase English letters followed by 14 digits
+              style={{ marginTop: '-16px' }}
+            />
           )}
         </div>
       )}
@@ -305,33 +304,29 @@ export default function Receipt({
       >
         三聯式發票
       </RadioInput>
-      {showDetails && (
+      {showDetails && receiptOption === RECEIPT_OPTION.TRIPPLE && (
         <div>
-          {receiptOption === RECEIPT_OPTION.TRIPPLE && (
-            <>
-              <FormInput
-                name="entity name"
-                type="text"
-                placeholder="抬頭"
-                value={entityNameValue}
-                onChange={handleEntityNameChange}
-                errorMessage="抬頭不可空白"
-                required
-                style={{ marginTop: '-16px' }}
-              />
-              <FormInput
-                name="Tax ID number"
-                type="text"
-                placeholder="統一編號"
-                value={taxIdNumberValue}
-                onChange={handleTaxIdNumberChange}
-                errorMessage="請輸入正確的統一編號"
-                required
-                pattern="\d{8}" //8 numbers
-                style={{ marginTop: '-16px' }}
-              />
-            </>
-          )}
+          <FormInput
+            name="entity name"
+            type="text"
+            placeholder="抬頭"
+            value={entityNameValue}
+            onChange={handleEntityNameChange}
+            errorMessage="抬頭不可空白"
+            required
+            style={{ marginTop: '-16px' }}
+          />
+          <FormInput
+            name="Tax ID number"
+            type="text"
+            placeholder="統一編號"
+            value={taxIdNumberValue}
+            onChange={handleTaxIdNumberChange}
+            errorMessage="請輸入正確的統一編號"
+            required
+            pattern="\d{8}" //8 numbers
+            style={{ marginTop: '-16px' }}
+          />
         </div>
       )}
     </Wrapper>

@@ -1,15 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
-import styled from 'styled-components'
+import styled, { css, keyframes } from 'styled-components'
 
 import { Z_INDEX } from '../../../constants'
+
+const shakeAnimation = keyframes`
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-6px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(6px);
+  }
+`
 
 const CustomDropdownContainer = styled.div`
   width: 100%;
   position: relative;
   margin-top: 12px;
+
+  ${({ $showError }) =>
+    $showError &&
+    css`
+      input:invalid ~ span {
+        display: block;
+      }
+    `}
 `
 
 const DropdownButton = styled.button`
+  position: relative;
   width: 100%;
   display: flex;
   color: rgba(0, 0, 0, 0.6);
@@ -25,6 +46,17 @@ const DropdownButton = styled.button`
     outline: 0;
     border: 1px solid rgba(0, 0, 0, 0.87);
   }
+
+  ${({ $invalid }) =>
+    $invalid &&
+    css`
+      border-color: #e51731;
+      animation: ${shakeAnimation} 0.3s ease-in-out;
+
+      &:focus {
+        border-color: #e51731;
+      }
+    `}
 
   &:hover {
     &::before {
@@ -81,12 +113,36 @@ const Option = styled.li`
   }
 `
 
+const ConstraintInput = styled.input`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+`
+
+const ErrorText = styled.span`
+  color: #e51731;
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 8px;
+  display: none;
+`
+
 /**
  * @typedef {{name: string}} Option
  *
  * @typedef Props
  * @property {Option[]} options
  * @property {string} [defaultText]
+ * @property {string} [name]
+ * @property {boolean} [required]
+ * @property {string} [errorMessage]
  * @property {(value: Option) => void} onSelect
  *
  * @param {Props} props
@@ -95,14 +151,23 @@ const Option = styled.li`
 export default function CustomDropdown({
   options,
   defaultText = '請選擇',
+  name,
+  required = false,
+  errorMessage = '',
   onSelect,
 }) {
   const [isOpen, setIsOpen] = useState(false)
+  const [showError, setShowError] = useState(false)
   const [selectedOption, setSelectedOption] = useState(
     /** @type {Option | null} */ (null)
   )
 
   const containerRef = useRef(/** @type {HTMLDivElement | null}*/ (null))
+
+  const handleInvalid = (event) => {
+    event.preventDefault()
+    setShowError(true)
+  }
 
   /** @type {import('react').MouseEventHandler<HTMLButtonElement>} */
   const toggleDropdown = (e) => {
@@ -139,10 +204,27 @@ export default function CustomDropdown({
   }, [])
 
   return (
-    <CustomDropdownContainer ref={containerRef}>
-      <DropdownButton isOpen={isOpen} onClick={toggleDropdown}>
+    <CustomDropdownContainer ref={containerRef} $showError={showError}>
+      <DropdownButton
+        type="button"
+        isOpen={isOpen}
+        $invalid={showError && !selectedOption}
+        onClick={toggleDropdown}
+      >
         {selectedOption ? selectedOption.name : defaultText}
       </DropdownButton>
+      {required ? (
+        <ConstraintInput
+          name={name}
+          required
+          value={selectedOption?.name ?? ''}
+          onChange={() => {}}
+          onInvalid={handleInvalid}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      ) : null}
+      {errorMessage ? <ErrorText>{errorMessage}</ErrorText> : null}
       {isOpen && (
         <OptionsList>
           {options.map((option, index) => (

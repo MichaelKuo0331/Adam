@@ -44,23 +44,22 @@ const StyledCheckoutBtn = styled.button`
 /**
  * @typedef Props
  * @property {boolean} isAcceptedConditions
- * @property {string | null} receiptOption
  * @property {boolean} isProcessing
+ * @property {() => void} onCheckoutAttempt
  *
  * @param {Props} props
  * @returns {React.ReactNode}
  */
 export default function CheckoutBtn({
   isAcceptedConditions,
-  receiptOption,
   isProcessing,
+  onCheckoutAttempt,
 }) {
-  const isButtonDisabled = !isAcceptedConditions || receiptOption === null
+  const isButtonDisabled = !isAcceptedConditions
 
   const handleCheckout = () => {
-    if (!isAcceptedConditions || receiptOption === null) {
-      return
-    }
+    if (!isAcceptedConditions) return
+    onCheckoutAttempt()
   }
 
   return (

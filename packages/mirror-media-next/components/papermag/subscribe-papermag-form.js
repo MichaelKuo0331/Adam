@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 import axios from 'axios'
 import styled from 'styled-components'
@@ -58,6 +58,63 @@ const RightWrapper = styled.div`
     max-width: 400px;
   }
 `
+
+const CARRIER_RECEIPT_NAMES = [
+  '二聯式發票（含載具）- 手機條碼',
+  '二聯式發票（含載具）- 自然人憑證',
+  '二聯式發票（含載具）- 電子發票載具',
+]
+
+/**
+ * 發票種類選了之後，明細沒填會讓後端 500，或在組 payload 時丟例外。
+ * @param {ReceiptOptionEnum | null} option
+ * @param {Data | null} data
+ * @returns {'donate' | 'carrier' | 'triple' | null}
+ */
+function getInvoiceDetailError(option, data) {
+  if (option === RECEIPT_OPTION.DONATE) {
+    const code =
+      data?.value && typeof data.value === 'object' && 'code' in data.value
+        ? data.value.code
+        : null
+    if (code == null || code === '') return 'donate'
+  }
+
+  if (option === RECEIPT_OPTION.WITH_CARRIER) {
+    if (data?.name === '二聯式發票（含載具）- 手機條碼') {
+      if (
+        typeof data.value !== 'string' ||
+        !/^\/[0-9A-Z.\-+]{7}$/.test(data.value)
+      ) {
+        return 'carrier'
+      }
+    } else if (data?.name === '二聯式發票（含載具）- 自然人憑證') {
+      if (
+        typeof data.value !== 'string' ||
+        !/^[A-Z]{2}\d{14}$/.test(data.value)
+      ) {
+        return 'carrier'
+      }
+    } else if (!CARRIER_RECEIPT_NAMES.includes(data?.name)) {
+      return 'carrier'
+    }
+  }
+
+  if (option === RECEIPT_OPTION.TRIPPLE) {
+    const value = data?.value
+    const title =
+      value && typeof value === 'object' && '抬頭' in value
+        ? String(value['抬頭'] ?? '').trim()
+        : ''
+    const taxId =
+      value && typeof value === 'object' && '統一編號' in value
+        ? String(value['統一編號'] ?? '')
+        : ''
+    if (!title || !/^\d{8}$/.test(taxId)) return 'triple'
+  }
+
+  return null
+}
 
 /**
  * @typedef OrderValues
@@ -139,12 +196,8 @@ export default function SubscribePaperMagForm({ plan }) {
   const [receiptOption, setReceiptOption] = useState(
     /** @type {ReceiptOptionEnum} */ (null)
   )
-
-  //show a warning message if the isAcceptedConditions is true but the receiptOption is null
-  const showWarning = useMemo(
-    () => isAcceptedConditions && receiptOption === null,
-    [isAcceptedConditions, receiptOption]
-  )
+  const [receiptCheckRequested, setReceiptCheckRequested] = useState(false)
+  const showWarning = receiptCheckRequested && receiptOption === null
 
   const [receiptData, setReceiptData] = useState(
     /** @type {Data | null} */ (null)
@@ -173,19 +226,25 @@ export default function SubscribePaperMagForm({ plan }) {
       getPlanInfoByIdAndShouldFreight(plan, shouldCountFreight)
 
     const promoteCodeStr = promoteCode ? `MR${promoteCode}` : ''
-    const loveCode =
-      receiptOption === RECEIPT_OPTION.DONATE
-        ? Number(/** @type {DonateOption} */ (receiptData.value).code)
+    const donateOption =
+      receiptOption === RECEIPT_OPTION.DONATE &&
+      receiptData?.value &&
+      typeof receiptData.value === 'object' &&
+      'code' in receiptData.value
+        ? receiptData.value
         : null
+    const loveCode = donateOption ? Number(donateOption.code) : null
     const receiptType = receiptOption === RECEIPT_OPTION.TRIPPLE ? 'B2B' : 'B2C'
+    const tripleOption =
+      receiptOption === RECEIPT_OPTION.TRIPPLE &&
+      receiptData?.value &&
+      typeof receiptData.value === 'object'
+        ? receiptData.value
+        : null
     const buyerName =
-      receiptOption === RECEIPT_OPTION.TRIPPLE
-        ? /** @type {OtherOption}*/ (receiptData.value)['抬頭']
-        : ''
+      tripleOption && '抬頭' in tripleOption ? tripleOption['抬頭'] : ''
     const buyerUBN =
-      receiptOption === RECEIPT_OPTION.TRIPPLE
-        ? /** @type {OtherOption}*/ (receiptData.value)['統一編號']
-        : ''
+      tripleOption && '統一編號' in tripleOption ? tripleOption['統一編號'] : ''
 
     let carrierType = '' //載具類別
     let carrierNum = '' //載具編號
@@ -196,7 +255,7 @@ export default function SubscribePaperMagForm({ plan }) {
     }
 
     if (receiptOption === RECEIPT_OPTION.WITH_CARRIER) {
-      switch (receiptData.name) {
+      switch (receiptData?.name) {
         case '二聯式發票（含載具）- 手機條碼':
           carrierType = '0'
           carrierNum = /** @type {string}*/ (receiptData.value)
@@ -234,6 +293,14 @@ export default function SubscribePaperMagForm({ plan }) {
     event.preventDefault()
 
     if (isProcessing) return
+
+    setReceiptCheckRequested(true)
+    if (receiptOption === null) return
+
+    // 下拉選單已用 required 擋下送出；這裡再擋一次，避免明細沒填仍打 API
+    if (getInvoiceDetailError(receiptOption, receiptData)) {
+      return
+    }
 
     // Check form validity again: if invalid, redirect to return fail page
     if (!checkValidation()) {
@@ -363,8 +430,8 @@ export default function SubscribePaperMagForm({ plan }) {
           />
           <CheckoutBtn
             isAcceptedConditions={isAcceptedConditions}
-            receiptOption={receiptOption}
             isProcessing={isProcessing}
+            onCheckoutAttempt={() => setReceiptCheckRequested(true)}
           />
         </LeftWrapper>
         <RightWrapper>
