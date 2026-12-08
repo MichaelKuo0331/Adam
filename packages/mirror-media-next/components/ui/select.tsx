@@ -32,14 +32,14 @@ function SelectTrigger({
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
-  size?: 'sm' | 'default'
+  size?: 'sm' | 'default' | 'lg'
 }) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex h-10 w-fit items-center justify-between gap-2 rounded-lg border border-mm-neutral-300 bg-white py-2 pr-2 pl-3 font-mm-sans text-mm-body2 whitespace-nowrap transition-colors outline-none select-none focus-visible:border-mm-base-500 focus-visible:ring-3 focus-visible:ring-mm-base-200/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-mm-error-500 aria-invalid:ring-3 aria-invalid:ring-mm-error-200/50 data-placeholder:text-mm-neutral-500 data-[size=sm]:h-7 data-[size=sm]:rounded-mm-xs *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex h-10 w-fit items-center justify-between gap-2 rounded-lg border border-mm-neutral-300 bg-white py-2 pr-2 pl-3 font-mm-sans text-mm-body2 whitespace-nowrap transition-colors outline-none select-none focus-visible:border-mm-base-500 focus-visible:ring-3 focus-visible:ring-mm-base-200/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-mm-error-500 aria-invalid:ring-3 aria-invalid:ring-mm-error-200/50 data-placeholder:text-mm-neutral-500 data-[size=lg]:h-12 data-[size=lg]:rounded-mm-m data-[size=lg]:pl-mm-l data-[size=lg]:text-mm-body-l data-[size=lg]:leading-normal data-[size=sm]:h-7 data-[size=sm]:rounded-mm-xs *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

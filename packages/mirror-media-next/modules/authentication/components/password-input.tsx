@@ -1,11 +1,13 @@
 import { type ChangeEventHandler, useState } from 'react'
 
+import { cn } from '@/components/cn'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import IconConceal from '@/public/images-next/login/conceal.svg'
 import IconReveal from '@/public/images-next/login/reveal.svg'
 
 import { InputState, type InputStateEnum } from '../authentication-form'
+import { authenticationInputClassName } from '../authentication-styles'
 
 import getHint from './get-input-hint'
 import Hint from './input-hint'
@@ -47,7 +49,8 @@ export default function GenericPasswordInput({
           placeholder={placeholder}
           onChange={onChange}
           hasError={showInvalidBorder && state === InputState.Invalid}
-          className="pr-10"
+          className={cn(authenticationInputClassName, 'pr-10')}
+          size="lg"
         />
         <Button
           type="button"

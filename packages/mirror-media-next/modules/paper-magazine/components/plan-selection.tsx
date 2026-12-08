@@ -78,7 +78,7 @@ export default function PlanSelection() {
                   {plan.title}
                 </Typography>
                 <Typography
-                  className="font-semibold text-mm-error-600"
+                  className="font-semibold text-[#a15920]"
                   variant="body-l"
                 >
                   {plan.notice}
@@ -127,7 +127,7 @@ export default function PlanSelection() {
               className="w-full text-center font-medium text-mm-base-500 xl:w-auto"
               variant="body-l"
             >
-              <span className="text-mm-error-600">樂齡、師生</span>訂閱優惠方案
+              <span className="text-[#a15920]">樂齡、師生</span>訂閱優惠方案
             </Typography>
             <ContactLink />
             <ContactLink desktop />

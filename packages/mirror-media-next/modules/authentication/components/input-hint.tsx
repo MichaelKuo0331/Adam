@@ -12,7 +12,8 @@ const colorByState: Record<InputStateEnum, string> = {
   [InputState.Start]: 'text-mm-neutral-500',
   [InputState.Incomplete]: 'text-mm-neutral-500',
   [InputState.Invalid]: 'text-mm-error-500',
-  [InputState.Valid]: 'text-mm-second-700',
+  // No success token yet; matches the fill of check-pass.svg.
+  [InputState.Valid]: 'text-[#009045]',
 }
 
 export default function Hint({
@@ -24,7 +25,7 @@ export default function Hint({
   return (
     <p
       className={cn(
-        'flex items-center gap-1 font-mm-sans text-mm-body2',
+        'flex items-center gap-1 font-mm-sans text-mm-body2 leading-normal',
         colorByState[state],
         className
       )}

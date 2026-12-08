@@ -3,6 +3,7 @@ import type { ChangeEventHandler } from 'react'
 import { Input } from '@/components/ui/input'
 
 import { InputState, type InputStateEnum } from '../authentication-form'
+import { authenticationInputClassName } from '../authentication-styles'
 
 import getHint from './get-input-hint'
 
@@ -36,6 +37,8 @@ export default function GenericTextInput({
         disabled={isDisabled}
         onChange={onChange}
         hasError={state === InputState.Invalid}
+        className={authenticationInputClassName}
+        size="lg"
       />
       <div className="flex min-h-10 items-center py-2">
         {getHint(state, {

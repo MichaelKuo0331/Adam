@@ -87,6 +87,7 @@ export default function ButtonLoginWithThirdParty({
 
   return (
     <DefaultButton
+      className="border-mm-neutral-400 bg-white px-mm-xl text-mm-all-black hover:border-mm-neutral-800 hover:bg-white hover:text-mm-all-black active:border-mm-neutral-800"
       isLoading={isFederatedRedirectResultLoading}
       onClick={handleThirdPartyFirebaseLogin}
     >

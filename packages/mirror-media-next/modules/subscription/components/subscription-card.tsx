@@ -20,8 +20,9 @@ function FeatureList({ features }: { features: readonly string[] }) {
           className="flex border-b border-mm-neutral-200 py-3 first:pt-0 last:border-0"
           key={feature}
         >
+          {/* No success token yet; the legacy plan list used this green. */}
           <CheckIcon
-            className="mr-1 size-5 shrink-0 text-mm-second-700"
+            className="mr-1 size-5 shrink-0 text-[#07b53b]"
             aria-hidden="true"
           />
           <Typography

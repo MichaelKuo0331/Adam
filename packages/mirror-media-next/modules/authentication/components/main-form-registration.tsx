@@ -117,7 +117,8 @@ export default function MainFormRegistration({
           onChange={(event) => setPasswordConfirmation(event.target.value)}
         />
       </div>
-      <div className="mb-4 flex flex-col gap-3 md:mt-auto">
+      {/* Push the button to the panel bottom so both modes line up. */}
+      <div className="mt-auto mb-4 flex flex-col gap-3">
         <PrimaryButton
           isLoading={isLoading}
           disabled={!allowToSubmit}

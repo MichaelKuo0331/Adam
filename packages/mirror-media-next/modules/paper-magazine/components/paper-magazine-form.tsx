@@ -117,16 +117,25 @@ type FormFieldProps = Omit<
 
 function FormField({
   className,
+  disabled,
   errorMessage,
   id,
   label,
   name,
   onChange,
+  value,
   ...props
 }: FormFieldProps) {
   const [hasError, setHasError] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const generatedId = useId()
   const inputId = id ?? generatedId
+
+  useEffect(() => {
+    if (hasError && (disabled || inputRef.current?.validity.valid)) {
+      setHasError(false)
+    }
+  }, [disabled, hasError, value])
 
   return (
     <div className={cn('mt-6', className)}>
@@ -143,10 +152,13 @@ function FormField({
       )}
       <Input
         {...props}
-        className="h-12 text-lg"
+        ref={inputRef}
+        size="lg"
+        disabled={disabled}
         id={inputId}
         name={name}
-        hasError={hasError}
+        hasError={!disabled && hasError}
+        value={value}
         onBlur={(event) => setHasError(!event.currentTarget.validity.valid)}
         onChange={onChange}
         onInvalid={(event) => {
@@ -154,7 +166,7 @@ function FormField({
           setHasError(true)
         }}
       />
-      {hasError && errorMessage && (
+      {!disabled && hasError && errorMessage && (
         <Typography className="mt-2 text-mm-error-500" variant="body2">
           {errorMessage}
         </Typography>
@@ -285,7 +297,8 @@ function ApplyDiscount({
             MR
           </Label>
           <Input
-            className="h-12 pl-10 text-lg"
+            className="pl-10"
+            size="lg"
             disabled={applied}
             id="renew-coupon-code"
             inputMode="numeric"
@@ -573,7 +586,8 @@ function ReceiptSection({
         >
           <SelectTrigger
             aria-label="選擇捐贈單位"
-            className="mt-3 w-full text-lg"
+            className="mt-3 w-full"
+            size="lg"
           >
             <SelectValue placeholder="請選擇" />
           </SelectTrigger>
@@ -603,7 +617,8 @@ function ReceiptSection({
           >
             <SelectTrigger
               aria-label="選擇發票載具"
-              className="mt-3 w-full text-lg"
+              className="mt-3 w-full"
+              size="lg"
             >
               <SelectValue placeholder="請選擇" />
             </SelectTrigger>
