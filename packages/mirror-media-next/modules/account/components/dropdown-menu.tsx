@@ -44,7 +44,7 @@ export default function DropdownMenu({
       <Label className={labelClassName} htmlFor={triggerId}>
         {label}
       </Label>
-      <SelectTrigger id={triggerId} className="w-full">
+      <SelectTrigger id={triggerId} className="w-full" size="lg">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       {/* limit the visible items */}

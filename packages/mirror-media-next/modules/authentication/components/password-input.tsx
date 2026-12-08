@@ -50,6 +50,7 @@ export default function GenericPasswordInput({
           onChange={onChange}
           hasError={showInvalidBorder && state === InputState.Invalid}
           className={cn(authenticationInputClassName, 'pr-10')}
+          size="lg"
         />
         <Button
           type="button"

@@ -153,7 +153,7 @@ function FormField({
       <Input
         {...props}
         ref={inputRef}
-        className="h-12 text-lg"
+        size="lg"
         disabled={disabled}
         id={inputId}
         name={name}
@@ -297,7 +297,8 @@ function ApplyDiscount({
             MR
           </Label>
           <Input
-            className="h-12 pl-10 text-lg"
+            className="pl-10"
+            size="lg"
             disabled={applied}
             id="renew-coupon-code"
             inputMode="numeric"
@@ -585,7 +586,8 @@ function ReceiptSection({
         >
           <SelectTrigger
             aria-label="選擇捐贈單位"
-            className="mt-3 w-full text-lg"
+            className="mt-3 w-full"
+            size="lg"
           >
             <SelectValue placeholder="請選擇" />
           </SelectTrigger>
@@ -615,7 +617,8 @@ function ReceiptSection({
           >
             <SelectTrigger
               aria-label="選擇發票載具"
-              className="mt-3 w-full text-lg"
+              className="mt-3 w-full"
+              size="lg"
             >
               <SelectValue placeholder="請選擇" />
             </SelectTrigger>

@@ -235,6 +235,7 @@ export default function UserProfileForm({
             <Button
               type="button"
               variant="outline"
+              size="lg"
               className="w-full"
               onClick={handleUpdatePasswordClick}
             >
@@ -250,6 +251,7 @@ export default function UserProfileForm({
             姓名
           </Label>
           <Input
+            size="lg"
             id="name"
             placeholder="請輸入姓名"
             value={userName}
@@ -279,6 +281,7 @@ export default function UserProfileForm({
               西元年
             </Label>
             <Input
+              size="lg"
               id="year"
               placeholder="西元年"
               value={userYear}
@@ -300,6 +303,7 @@ export default function UserProfileForm({
               日期
             </Label>
             <Input
+              size="lg"
               id="day"
               placeholder="日期"
               value={userDay}
@@ -314,6 +318,7 @@ export default function UserProfileForm({
           電話
         </Label>
         <Input
+          size="lg"
           id="phone"
           type="tel"
           placeholder="請輸入電話"
@@ -363,6 +368,7 @@ export default function UserProfileForm({
               詳細地址
             </Label>
             <Input
+              size="lg"
               id="address"
               placeholder="請輸入街道、門號、巷弄、樓層等資訊"
               value={userAddress}
@@ -374,6 +380,7 @@ export default function UserProfileForm({
       <div className="md:m-auto md:w-33">
         <Button
           type="button"
+          size="lg"
           className="w-full"
           onClick={handleUpdateProfile}
           disabled={!accessToken}

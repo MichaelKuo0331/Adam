@@ -38,6 +38,7 @@ export default function GenericTextInput({
         onChange={onChange}
         hasError={state === InputState.Invalid}
         className={authenticationInputClassName}
+        size="lg"
       />
       <div className="flex min-h-10 items-center py-2">
         {getHint(state, {
