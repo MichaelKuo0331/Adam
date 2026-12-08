@@ -2,10 +2,12 @@ import type {
   ChangeEvent,
   FormEvent,
   InputHTMLAttributes,
+  KeyboardEvent,
   RefObject,
 } from 'react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
+import type { BaseUIEvent } from '@base-ui/react/types'
 import { MinusIcon, PlusIcon } from 'lucide-react'
 
 import { cn } from '@/components/cn'
@@ -470,6 +472,17 @@ function PurchaseInfo({
   )
 }
 
+function handleReceiptRadioArrowKey(event: BaseUIEvent<KeyboardEvent>) {
+  if (
+    event.key.startsWith('Arrow') &&
+    event.target instanceof Element &&
+    !event.target.closest('[role="radio"]')
+  ) {
+    // Keep field and select arrow keys out of the radio group's navigation.
+    event.preventBaseUIHandler()
+  }
+}
+
 function ReceiptSection({
   option,
   showWarning,
@@ -537,6 +550,8 @@ function ReceiptSection({
       <RadioGroup
         className="mt-3 gap-3"
         value={option ?? undefined}
+        onKeyDownCapture={handleReceiptRadioArrowKey}
+        onKeyDown={handleReceiptRadioArrowKey}
         onValueChange={(value) => {
           if (
             value === RECEIPT_OPTION.DONATE ||
@@ -559,127 +574,135 @@ function ReceiptSection({
           }
         }}
       >
-        {[
-          [RECEIPT_OPTION.DONATE, '捐贈'],
-          [RECEIPT_OPTION.WITH_CARRIER, '二聯式發票（含載具）'],
-          [RECEIPT_OPTION.TRIPLE, '三聯式發票'],
-        ].map(([value, label]) => (
-          <Label className="gap-2 text-lg" key={value}>
-            <RadioGroupItem value={value} />
-            {label}
+        <div>
+          <Label className="gap-2 text-lg">
+            <RadioGroupItem value={RECEIPT_OPTION.DONATE} />
+            捐贈
           </Label>
-        ))}
-      </RadioGroup>
-
-      {option === RECEIPT_OPTION.DONATE && (
-        <Select<string>
-          items={donateSelectItems}
-          modal={false}
-          value={donateOption ? String(donateOption.code) : null}
-          onValueChange={(value) => {
-            setDonateOption(
-              donateOptions.find(
-                (candidate) => String(candidate.code) === value
-              ) ?? null
-            )
-          }}
-        >
-          <SelectTrigger
-            aria-label="選擇捐贈單位"
-            className="mt-3 w-full"
-            size="lg"
-          >
-            <SelectValue placeholder="請選擇" />
-          </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false}>
-            {donateOptions.map((candidate) => (
-              <SelectItem key={candidate.code} value={String(candidate.code)}>
-                {candidate.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-
-      {option === RECEIPT_OPTION.WITH_CARRIER && (
-        <>
-          <Select<string>
-            items={carrierSelectItems}
-            modal={false}
-            value={carrierOption ? String(carrierOption.id) : null}
-            onValueChange={(value) => {
-              setCarrierOption(
-                carrierOptions.find(
-                  (candidate) => String(candidate.id) === value
-                ) ?? null
-              )
-            }}
-          >
-            <SelectTrigger
-              aria-label="選擇發票載具"
-              className="mt-3 w-full"
-              size="lg"
+          {option === RECEIPT_OPTION.DONATE && (
+            <Select<string>
+              items={donateSelectItems}
+              modal={false}
+              value={donateOption ? String(donateOption.code) : null}
+              onValueChange={(value) => {
+                setDonateOption(
+                  donateOptions.find(
+                    (candidate) => String(candidate.code) === value
+                  ) ?? null
+                )
+              }}
             >
-              <SelectValue placeholder="請選擇" />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {carrierOptions.map((candidate) => (
-                <SelectItem key={candidate.id} value={String(candidate.id)}>
-                  {candidate.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {carrierOption?.name === '手機條碼' && (
-            <FormField
-              errorMessage="請輸入有效的手機條碼"
-              name="barcode"
-              onChange={(event) => setBarcode(event.target.value)}
-              pattern="/[0-9A-Z.\-+]{7}"
-              placeholder="斜線字元 /，後接 7 個大寫英數字或特殊符號"
-              required
-              type="text"
-              value={barcode}
-            />
+              <SelectTrigger
+                aria-label="選擇捐贈單位"
+                className="mt-3 w-full"
+                size="lg"
+              >
+                <SelectValue placeholder="請選擇" />
+              </SelectTrigger>
+              <SelectContent align="start" alignItemWithTrigger={false}>
+                {donateOptions.map((candidate) => (
+                  <SelectItem
+                    key={candidate.code}
+                    value={String(candidate.code)}
+                  >
+                    {candidate.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
-          {carrierOption?.name === '自然人憑證' && (
-            <FormField
-              errorMessage="請輸入有效的自然人憑證"
-              name="certificate"
-              onChange={(event) => setCertificate(event.target.value)}
-              pattern="[A-Z]{2}\d{14}"
-              placeholder="2 個大寫英文字元，後接 14 個數字"
-              required
-              type="text"
-              value={certificate}
-            />
+        </div>
+        <div>
+          <Label className="gap-2 text-lg">
+            <RadioGroupItem value={RECEIPT_OPTION.WITH_CARRIER} />
+            二聯式發票（含載具）
+          </Label>
+          {option === RECEIPT_OPTION.WITH_CARRIER && (
+            <>
+              <Select<string>
+                items={carrierSelectItems}
+                modal={false}
+                value={carrierOption ? String(carrierOption.id) : null}
+                onValueChange={(value) => {
+                  setCarrierOption(
+                    carrierOptions.find(
+                      (candidate) => String(candidate.id) === value
+                    ) ?? null
+                  )
+                }}
+              >
+                <SelectTrigger
+                  aria-label="選擇發票載具"
+                  className="mt-3 w-full"
+                  size="lg"
+                >
+                  <SelectValue placeholder="請選擇" />
+                </SelectTrigger>
+                <SelectContent align="start" alignItemWithTrigger={false}>
+                  {carrierOptions.map((candidate) => (
+                    <SelectItem key={candidate.id} value={String(candidate.id)}>
+                      {candidate.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {carrierOption?.name === '手機條碼' && (
+                <FormField
+                  errorMessage="請輸入有效的手機條碼"
+                  name="barcode"
+                  onChange={(event) => setBarcode(event.target.value)}
+                  pattern="/[0-9A-Z.\-+]{7}"
+                  placeholder="斜線字元 /，後接 7 個大寫英數字或特殊符號"
+                  required
+                  type="text"
+                  value={barcode}
+                />
+              )}
+              {carrierOption?.name === '自然人憑證' && (
+                <FormField
+                  errorMessage="請輸入有效的自然人憑證"
+                  name="certificate"
+                  onChange={(event) => setCertificate(event.target.value)}
+                  pattern="[A-Z]{2}\d{14}"
+                  placeholder="2 個大寫英文字元，後接 14 個數字"
+                  required
+                  type="text"
+                  value={certificate}
+                />
+              )}
+            </>
           )}
-        </>
-      )}
-
-      {option === RECEIPT_OPTION.TRIPLE && (
-        <>
-          <FormField
-            errorMessage="抬頭不可空白"
-            name="entity-name"
-            onChange={(event) => setEntityName(event.target.value)}
-            placeholder="抬頭"
-            required
-            type="text"
-            value={entityName}
-          />
-          <FormField
-            errorMessage="請輸入正確的統一編號"
-            name="tax-id"
-            onChange={(event) => setTaxId(event.target.value)}
-            pattern="\d{8}"
-            placeholder="統一編號"
-            required
-            type="text"
-            value={taxId}
-          />
-        </>
-      )}
+        </div>
+        <div>
+          <Label className="gap-2 text-lg">
+            <RadioGroupItem value={RECEIPT_OPTION.TRIPLE} />
+            三聯式發票
+          </Label>
+          {option === RECEIPT_OPTION.TRIPLE && (
+            <>
+              <FormField
+                errorMessage="抬頭不可空白"
+                name="entity-name"
+                onChange={(event) => setEntityName(event.target.value)}
+                placeholder="抬頭"
+                required
+                type="text"
+                value={entityName}
+              />
+              <FormField
+                errorMessage="請輸入正確的統一編號"
+                name="tax-id"
+                onChange={(event) => setTaxId(event.target.value)}
+                pattern="\d{8}"
+                placeholder="統一編號"
+                required
+                type="text"
+                value={taxId}
+              />
+            </>
+          )}
+        </div>
+      </RadioGroup>
     </section>
   )
 }
