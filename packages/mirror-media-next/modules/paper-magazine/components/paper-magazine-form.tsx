@@ -3,6 +3,7 @@ import type {
   FormEvent,
   InputHTMLAttributes,
   KeyboardEvent,
+  ReactNode,
   RefObject,
 } from 'react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -472,6 +473,51 @@ function PurchaseInfo({
   )
 }
 
+function ReceiptSelectField({
+  children,
+  errorMessage,
+  name,
+  selected,
+}: {
+  children: (invalid: boolean) => ReactNode
+  errorMessage: string
+  name: string
+  selected: boolean
+}) {
+  const [hasError, setHasError] = useState(false)
+  const invalid = hasError && !selected
+
+  useEffect(() => {
+    if (hasError && selected) {
+      setHasError(false)
+    }
+  }, [hasError, selected])
+
+  return (
+    <div className="relative">
+      {children(invalid)}
+      <input
+        aria-hidden="true"
+        className="pointer-events-none absolute top-3 left-0 h-12 w-full opacity-0"
+        name={name}
+        required
+        tabIndex={-1}
+        value={selected ? name : ''}
+        onChange={() => undefined}
+        onInvalid={(event) => {
+          event.preventDefault()
+          setHasError(true)
+        }}
+      />
+      {invalid && (
+        <Typography className="mt-2 text-mm-error-500" variant="body2">
+          {errorMessage}
+        </Typography>
+      )}
+    </div>
+  )
+}
+
 function handleReceiptRadioArrowKey(event: BaseUIEvent<KeyboardEvent>) {
   if (
     event.key.startsWith('Arrow') &&
@@ -540,7 +586,7 @@ function ReceiptSection({
     <section className="mt-12">
       <SectionHeading>電子發票</SectionHeading>
       {showWarning && (
-        <Typography className="text-mm-error-500" variant="body2">
+        <Typography className="mt-2 text-mm-error-500" variant="body2">
           尚未選擇發票
         </Typography>
       )}
@@ -580,36 +626,45 @@ function ReceiptSection({
             捐贈
           </Label>
           {option === RECEIPT_OPTION.DONATE && (
-            <Select<string>
-              items={donateSelectItems}
-              modal={false}
-              value={donateOption ? String(donateOption.code) : null}
-              onValueChange={(value) => {
-                setDonateOption(
-                  donateOptions.find(
-                    (candidate) => String(candidate.code) === value
-                  ) ?? null
-                )
-              }}
+            <ReceiptSelectField
+              errorMessage="請選擇捐贈單位"
+              name="donate-option"
+              selected={donateOption !== null}
             >
-              <SelectTrigger
-                aria-label="選擇捐贈單位"
-                className="mt-3 w-full"
-                size="lg"
-              >
-                <SelectValue placeholder="請選擇" />
-              </SelectTrigger>
-              <SelectContent align="start" alignItemWithTrigger={false}>
-                {donateOptions.map((candidate) => (
-                  <SelectItem
-                    key={candidate.code}
-                    value={String(candidate.code)}
+              {(invalid) => (
+                <Select<string>
+                  items={donateSelectItems}
+                  modal={false}
+                  value={donateOption ? String(donateOption.code) : null}
+                  onValueChange={(value) => {
+                    setDonateOption(
+                      donateOptions.find(
+                        (candidate) => String(candidate.code) === value
+                      ) ?? null
+                    )
+                  }}
+                >
+                  <SelectTrigger
+                    aria-invalid={invalid || undefined}
+                    aria-label="選擇捐贈單位"
+                    className="mt-3 w-full"
+                    size="lg"
                   >
-                    {candidate.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                    <SelectValue placeholder="請選擇" />
+                  </SelectTrigger>
+                  <SelectContent align="start" alignItemWithTrigger={false}>
+                    {donateOptions.map((candidate) => (
+                      <SelectItem
+                        key={candidate.code}
+                        value={String(candidate.code)}
+                      >
+                        {candidate.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </ReceiptSelectField>
           )}
         </div>
         <div>
@@ -619,33 +674,45 @@ function ReceiptSection({
           </Label>
           {option === RECEIPT_OPTION.WITH_CARRIER && (
             <>
-              <Select<string>
-                items={carrierSelectItems}
-                modal={false}
-                value={carrierOption ? String(carrierOption.id) : null}
-                onValueChange={(value) => {
-                  setCarrierOption(
-                    carrierOptions.find(
-                      (candidate) => String(candidate.id) === value
-                    ) ?? null
-                  )
-                }}
+              <ReceiptSelectField
+                errorMessage="請選擇載具類型"
+                name="carrier-option"
+                selected={carrierOption !== null}
               >
-                <SelectTrigger
-                  aria-label="選擇發票載具"
-                  className="mt-3 w-full"
-                  size="lg"
-                >
-                  <SelectValue placeholder="請選擇" />
-                </SelectTrigger>
-                <SelectContent align="start" alignItemWithTrigger={false}>
-                  {carrierOptions.map((candidate) => (
-                    <SelectItem key={candidate.id} value={String(candidate.id)}>
-                      {candidate.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                {(invalid) => (
+                  <Select<string>
+                    items={carrierSelectItems}
+                    modal={false}
+                    value={carrierOption ? String(carrierOption.id) : null}
+                    onValueChange={(value) => {
+                      setCarrierOption(
+                        carrierOptions.find(
+                          (candidate) => String(candidate.id) === value
+                        ) ?? null
+                      )
+                    }}
+                  >
+                    <SelectTrigger
+                      aria-invalid={invalid || undefined}
+                      aria-label="選擇發票載具"
+                      className="mt-3 w-full"
+                      size="lg"
+                    >
+                      <SelectValue placeholder="請選擇" />
+                    </SelectTrigger>
+                    <SelectContent align="start" alignItemWithTrigger={false}>
+                      {carrierOptions.map((candidate) => (
+                        <SelectItem
+                          key={candidate.id}
+                          value={String(candidate.id)}
+                        >
+                          {candidate.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </ReceiptSelectField>
               {carrierOption?.name === '手機條碼' && (
                 <FormField
                   errorMessage="請輸入有效的手機條碼"
@@ -742,6 +809,7 @@ export default function PaperMagazineForm({ plan }: { plan: PlanId }) {
   const [recipient, setRecipient] = useState<RecipientValues>(emptyRecipient)
   const [sameAsOrderer, setSameAsOrderer] = useState(false)
   const [accepted, setAccepted] = useState(false)
+  const [receiptCheckRequested, setReceiptCheckRequested] = useState(false)
   const [receiptOption, setReceiptOption] = useState<ReceiptOption | null>(null)
   const [receiptData, setReceiptData] = useState<ReceiptData>(null)
   const [paymentPayload, setPaymentPayload] =
@@ -773,12 +841,16 @@ export default function PaperMagazineForm({ plan }: { plan: PlanId }) {
       case '捐贈發票':
         return receiptData.value !== null
       case '三聯式發票':
-        return Boolean(receiptData.value.抬頭 && receiptData.value.統一編號)
+        return (
+          receiptData.value.抬頭.trim() !== '' &&
+          /^\d{8}$/.test(receiptData.value.統一編號)
+        )
       case '二聯式發票（含載具）- 電子發票載具':
         return true
       case '二聯式發票（含載具）- 手機條碼':
+        return /^\/[0-9A-Z.\-+]{7}$/.test(receiptData.value)
       case '二聯式發票（含載具）- 自然人憑證':
-        return receiptData.value.length > 0
+        return /^[A-Z]{2}\d{14}$/.test(receiptData.value)
       default: {
         const unhandledReceipt: never = receiptData
         throw new Error(
@@ -804,8 +876,13 @@ export default function PaperMagazineForm({ plan }: { plan: PlanId }) {
     event.preventDefault()
     if (isProcessing) return
     setSubmitError('')
+    setReceiptCheckRequested(true)
+    // 發票種類或明細沒填時留在本頁，由欄位錯誤提示，不導去訂購失敗頁
+    if (receiptOption === null || !receiptData || !hasCompleteReceipt) {
+      return
+    }
     // Check form validity again: if invalid, redirect to return fail page
-    if (!hasRequiredValues || !receiptOption || !receiptData) {
+    if (!hasRequiredValues) {
       void router.push('/papermag/return?order-fail=true')
       return
     }
@@ -992,7 +1069,7 @@ export default function PaperMagazineForm({ plan }: { plan: PlanId }) {
             onDataChange={setReceiptData}
             onOptionChange={setReceiptOption}
             option={receiptOption}
-            showWarning={accepted && receiptOption === null}
+            showWarning={receiptCheckRequested && receiptOption === null}
           />
           <div className="mt-6">
             <Label
@@ -1038,7 +1115,8 @@ export default function PaperMagazineForm({ plan }: { plan: PlanId }) {
                   submitError ? 'paper-magazine-submit-error' : undefined
                 }
                 className="w-full text-lg shadow-md"
-                disabled={!accepted || receiptOption === null}
+                disabled={!accepted}
+                onClick={() => setReceiptCheckRequested(true)}
                 isLoading={isProcessing}
                 size="lg"
                 type="submit"
