@@ -487,12 +487,6 @@ function ReceiptSelectField({
   const [hasError, setHasError] = useState(false)
   const invalid = hasError && !selected
 
-  useEffect(() => {
-    if (hasError && selected) {
-      setHasError(false)
-    }
-  }, [hasError, selected])
-
   return (
     <div className="relative">
       {children(invalid)}
@@ -751,6 +745,7 @@ function ReceiptSection({
                 errorMessage="抬頭不可空白"
                 name="entity-name"
                 onChange={(event) => setEntityName(event.target.value)}
+                pattern=".*\S.*"
                 placeholder="抬頭"
                 required
                 type="text"
@@ -842,7 +837,7 @@ export default function PaperMagazineForm({ plan }: { plan: PlanId }) {
         return receiptData.value !== null
       case '三聯式發票':
         return (
-          receiptData.value.抬頭.trim() !== '' &&
+          /\S/.test(receiptData.value.抬頭) &&
           /^\d{8}$/.test(receiptData.value.統一編號)
         )
       case '二聯式發票（含載具）- 電子發票載具':
